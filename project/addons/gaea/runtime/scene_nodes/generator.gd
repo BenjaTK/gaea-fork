@@ -83,7 +83,7 @@ func generate(origin: Variant = null) -> GaeaTask:
 ## Generate an [param area] using the graph saved in [member graph].
 ## [br] See [member GaeaGenerationPriority._origin] for [member origin] type.
 func generate_area(area: AABB, origin: Variant = null) -> GaeaTask:
-	var pouch: GaeaGenerationPouch = GaeaGenerationPouch.new(settings, area)
+	var pouch: GaeaGenerationPouch = GaeaGenerationPouch.create(settings, area)
 
 	var task := GaeaGenerationTask.new(
 		"Execute on %s" % area.position,

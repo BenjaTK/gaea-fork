@@ -10,12 +10,12 @@ func _get_title() -> String:
 	return "SampleOp"
 
 
-func _get_description() -> String:
-	if get_tree_name() == "SampleOp":
-		if not (has_meta(&"_gaea_graph_node") and is_instance_valid(get_meta(&"_gaea_graph_node"))):
-			return "Operation between a sample grid and a [code]float[/code] number."
+func _get_category() -> String:
+	return "Sampling/Operations/Scalar"
 
-	match _get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM):
+
+func _get_description_for_operation(operation: Operation) -> String:
+	match operation:
 		Operation.ADD:
 			return "Adds a [code]float[/code] number to all cells in [param A]."
 		Operation.SUBTRACT:
@@ -26,12 +26,12 @@ func _get_description() -> String:
 			return "Divides all cells in [param A] by a [code]float[/code] number."
 		Operation.POWER:
 			return (
-				super().replace("base", "a")
+				super(operation).replace("base", "a")
 				+ "\n\nOperates over all cells of [param A], [param a] being the cells' value."
 			)
 		_:
 			return (
-				super()
+				super(operation)
 				+ "\n\nOperates over all cells of [param A], [param a] being the cells' value."
 			)
 
@@ -72,14 +72,14 @@ func _get_operation_definitions() -> Dictionary[Operation, Definition]:
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaSample:
-	var operation: Operation = _get_arg(&"operation", pouch) as Operation
+	var operation: Operation = get_arg(&"operation", pouch) as Operation
 	var operation_definition: Definition = _get_operation_definitions()[operation]
 	var args: Array
-	var input_grid: GaeaSample = _get_arg(&"a", pouch)
+	var input_grid: GaeaSample = get_arg(&"a", pouch)
 	for arg_name: StringName in operation_definition.args:
 		if arg_name == &"a":
 			continue
-		args.append(_get_arg(arg_name, pouch))
+		args.append(get_arg(arg_name, pouch))
 	var result: GaeaSample = GaeaSample.new()
 	var grid_value_pos: int = _get_arguments_list().find(&"a") - 1
 

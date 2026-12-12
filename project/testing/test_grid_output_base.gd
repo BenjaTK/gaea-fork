@@ -14,7 +14,7 @@ func _assert_output_grid_matches(
 
 	generation_settings = GaeaGenerationSettings.new()
 	generation_settings.seed = 0
-	var pouch := GaeaGenerationPouch.new(generation_settings, area)
+	var pouch := GaeaGenerationPouch.create(generation_settings, area)
 	pouch.settings.seed = 0
 	node._define_rng(pouch)
 

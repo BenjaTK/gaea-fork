@@ -1,6 +1,6 @@
 @tool
 class_name GaeaNodeInvalidScript
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## An invalid node added to the graph when an other node script was not able to load.
 
 var _saved_data: Dictionary = {}
@@ -13,9 +13,8 @@ func _init(argument_count: int = 0, output_count: int = 0) -> void:
 	_output_count = output_count
 
 
-func _load_save_data(saved_data: Dictionary) -> void:
-	_saved_data = saved_data.duplicate_deep()
-	super(saved_data)
+func _load_additional_save_data(data: Dictionary) -> void:
+	_saved_data = data.duplicate_deep()
 
 
 func _get_title() -> String:
@@ -52,7 +51,7 @@ func _is_available() -> bool:
 	return false
 
 
-func _display_documentation_button() -> bool:
+func _has_documentation_button() -> bool:
 	return false
 
 

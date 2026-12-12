@@ -345,7 +345,7 @@ func _update_output_node() -> void:
 
 
 func _on_node_selected_for_creation(resource: GaeaNodeResource) -> void:
-	var node := _add_node(resource.duplicate(), local_to_grid(main_view.node_creation_target))
+	var node := _add_node(resource, local_to_grid(main_view.node_creation_target))
 
 	if node is GaeaEditorGraphNode and is_instance_valid(main_view.created_node_connect_to):
 		var to_port := 0
@@ -353,13 +353,13 @@ func _on_node_selected_for_creation(resource: GaeaNodeResource) -> void:
 		var type: GaeaValue.ArgType
 		var new_node_port_amount: int
 		if main_view.dragged_from_left:
-			slot_name = main_view.created_node_connect_to.resource.connection_idx_to_argument(
+			slot_name = main_view.created_node_connect_to.resource.connection_idx_to_arg_name(
 				main_view.created_node_connect_to_port
 			)
 			type = main_view.created_node_connect_to.resource.get_argument_type(slot_name)
 			new_node_port_amount = node.resource._get_output_ports_list().size()
 		else:
-			slot_name = main_view.created_node_connect_to.resource.connection_idx_to_output(
+			slot_name = main_view.created_node_connect_to.resource.connection_idx_to_output_name(
 				main_view.created_node_connect_to_port
 			)
 			type = main_view.created_node_connect_to.resource.get_output_port_type(slot_name)
@@ -369,10 +369,10 @@ func _on_node_selected_for_creation(resource: GaeaNodeResource) -> void:
 			var other_slot_name: StringName
 			var other_type: GaeaValue.ArgType
 			if main_view.dragged_from_left:
-				other_slot_name = node.resource.connection_idx_to_output(to_port)
+				other_slot_name = node.resource.connection_idx_to_output_name(to_port)
 				other_type = node.resource.get_output_port_type(other_slot_name)
 			else:
-				other_slot_name = node.resource.connection_idx_to_argument(to_port)
+				other_slot_name = node.resource.connection_idx_to_arg_name(to_port)
 				other_type = node.resource.get_argument_type(other_slot_name)
 
 			if GaeaValue.is_valid_connection(
@@ -458,7 +458,7 @@ func _on_connection_from_empty(to_node: StringName, to_port: int, _release_posit
 		return
 
 	var type: GaeaValue.ArgType = node.resource.get_argument_type(
-		node.resource.connection_idx_to_argument(to_port)
+		node.resource.connection_idx_to_arg_name(to_port)
 	)
 	main_view.created_node_connect_to_port = to_port
 	main_view.dragged_from_left = true
@@ -471,7 +471,7 @@ func _on_connection_to_empty(from_node: StringName, from_port: int, _release_pos
 		return
 
 	var type: GaeaValue.ArgType = node.resource.get_output_port_type(
-		node.resource.connection_idx_to_output(from_port)
+		node.resource.connection_idx_to_output_name(from_port)
 	)
 	main_view.created_node_connect_to_port = from_port
 	main_view.dragged_from_left = false
@@ -793,7 +793,7 @@ func _on_editor_script_changed(script: Script):
 
 
 func _on_edited_script_changed(script: Script):
-	if not GaeaNodeResource.is_valid_node_resource(script.resource_path).is_empty():
+	if not GaeaNodeResource.is_valid_node_resource(script.resource_path):
 		return
 
 	for child in get_children():

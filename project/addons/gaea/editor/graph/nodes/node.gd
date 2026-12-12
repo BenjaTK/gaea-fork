@@ -42,7 +42,7 @@ func _ready() -> void:
 
 	if is_instance_valid(resource):
 		set_tooltip_text("tooltip")
-		if Engine.get_version_info().hex >= 0x040500 and resource.display_documentation_button():
+		if Engine.get_version_info().hex >= 0x040500 and resource.has_documentation_button():
 			var script = resource.get_script()
 			if is_instance_valid(script):
 				var documentation_button := Button.new()
@@ -66,7 +66,7 @@ func _on_added() -> void:
 		return
 
 	resource.set_meta(&"_gaea_graph_node", self)
-	resource.argument_list_changed.connect(_rebuild, CONNECT_DEFERRED)
+	resource.arguments_list_changed.connect(_rebuild, CONNECT_DEFERRED)
 	resource.argument_hint_changed.connect(_on_argument_hint_changed, CONNECT_DEFERRED)
 
 	await _rebuild()
@@ -151,14 +151,14 @@ func _add_argument_editor(for_arg: StringName) -> GaeaEditorGraphNodeArgument:
 		self,
 		resource.get_argument_type(for_arg),
 		resource.get_argument_display_name(for_arg),
-		resource.arguments.get(for_arg, resource.get_argument_default_value(for_arg)),
+		resource.get_arg_safe(for_arg, resource.get_argument_type(for_arg), resource.get_argument_default_value(for_arg)),
 		resource.get_argument_hint(for_arg)
 	)
 
 	if error == ERR_INVALID_DATA:
 		# Saved data was of an invalid type, so we'll just remove it, and reset it to the default value.
 		graph_edit.graph.remove_node_argument(resource.id, for_arg)
-		resource.arguments.erase(for_arg)
+		#resource.erase+(for_arg) TODO: add erase_argument()
 		node.set_arg_value(resource.get_argument_default_value(for_arg))
 
 	node.add_input_slot(resource.has_input_slot(for_arg))
@@ -359,7 +359,7 @@ func _make_custom_tooltip(for_text: String) -> Object:
 	rich_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 
 	rich_text_label.bbcode_enabled = true
-	rich_text_label.text = GaeaNodeResource.get_formatted_text(for_text)
+	rich_text_label.text = GaeaEditorUtils.get_formatted_text(for_text)
 	rich_text_label.text += "\n[right][b]ID: %s[/b][/right]" % resource.id
 	rich_text_label.text += "\n[right][b]Salt: %s[/b][/right]" % resource.salt
 	rich_text_label.fit_content = true

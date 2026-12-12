@@ -1,6 +1,6 @@
 @tool
 class_name GaeaNodeFloorWalker
-extends GaeaNodeResource
+extends GaeaNodeCustom
 #gdlint:disable = max-line-length
 ## Generates a floor by using [b]walkers[/b], which move around and
 ## set cells where they walk to [code]1.0[/code], while changing direction and/or spawning new walkers.
@@ -31,6 +31,10 @@ func _get_title() -> String:
 func _get_description() -> String:
 	return """Generates a floor by using [b]walkers[/b], which move around and set cells \
 where they walk to [code]1.0[/code], while changing direction and/or spawning new walkers."""
+
+
+func _get_category() -> String:
+	return "Sampling/Generation"
 
 
 func _get_arguments_list() -> Array[StringName]:
@@ -80,7 +84,7 @@ func _get_argument_default_value(arg_name: StringName) -> Variant:
 			return 15
 		&"bigger_room_size_range":
 			return {"min": 2, "max": 3}
-	return super(arg_name)
+	return GaeaValue.get_default_value(get_argument_type(arg_name))
 
 
 func _get_output_ports_list() -> Array[StringName]:
@@ -104,7 +108,7 @@ func _get_argument_hint(arg_name: StringName) -> Dictionary[String, Variant]:
 		return {"min": 0}
 
 
-	return super(arg_name)
+	return {}
 
 
 func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
@@ -112,28 +116,27 @@ func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaSample:
-	_log_data(_output_port)
-	var axis_type: AxisType = _get_arg(&"axis", pouch) as AxisType
+	var axis_type: AxisType = get_arg(&"axis", pouch) as AxisType
 
-	var starting_position: Vector3 = _get_arg(&"starting_position", pouch)
+	var starting_position: Vector3 = get_arg(&"starting_position", pouch)
 	starting_position = starting_position.round()
 
 	var rotation_weights: Dictionary = {
-		PI * 0.5: _get_arg(&"rotate_90_weight", pouch),
-		-PI * 0.5: _get_arg(&"rotate_-90_weight", pouch),
-		PI: _get_arg(&"rotate_180_weight", pouch)
+		PI * 0.5: get_arg(&"rotate_90_weight", pouch),
+		-PI * 0.5: get_arg(&"rotate_-90_weight", pouch),
+		PI: get_arg(&"rotate_180_weight", pouch)
 	}
 	var direction_change_chance: float = (
-		float(_get_arg(&"direction_change_chance", pouch)) * 0.01
+		float(get_arg(&"direction_change_chance", pouch)) * 0.01
 	)
-	var new_walker_chance: float = float(_get_arg(&"new_walker_chance", pouch)) * 0.01
+	var new_walker_chance: float = float(get_arg(&"new_walker_chance", pouch)) * 0.01
 	var destroy_walker_chance: float = (
-		float(_get_arg(&"destroy_walker_chance", pouch)) * 0.01
+		float(get_arg(&"destroy_walker_chance", pouch)) * 0.01
 	)
-	var bigger_room_chance: float = float(_get_arg(&"bigger_room_chance", pouch)) * 0.01
-	var bigger_room_size_range: Dictionary = _get_arg(&"bigger_room_size_range", pouch)
+	var bigger_room_chance: float = float(get_arg(&"bigger_room_chance", pouch)) * 0.01
+	var bigger_room_size_range: Dictionary = get_arg(&"bigger_room_size_range", pouch)
 
-	var max_cells: int = _get_arg(&"max_cells", pouch)
+	var max_cells: int = get_arg(&"max_cells", pouch)
 	max_cells = mini(
 		max_cells,
 		(
@@ -149,7 +152,7 @@ func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaSamp
 
 	_add_walker(starting_position, walkers)
 
-	var rng: RandomNumberGenerator = _get_rng(pouch)
+	var rng: RandomNumberGenerator = pouch.get_rng(self)
 
 	while iterations < 10000 and walked_cells.size() < max_cells:
 		for walker in walkers:
@@ -208,8 +211,8 @@ func _add_walker(pos: Vector3, array: Array[Walker]) -> void:
 		[
 			Vector3.LEFT,
 			Vector3.RIGHT,
-			Vector3.DOWN if _get_arg(&"axis", null) == AxisType.XY else Vector3.FORWARD,
-			Vector3.UP if _get_arg(&"axis", null) == AxisType.XY else Vector3.BACK
+			Vector3.DOWN if get_arg(&"axis", null) == AxisType.XY else Vector3.FORWARD,
+			Vector3.UP if get_arg(&"axis", null) == AxisType.XY else Vector3.BACK
 		]
 		. pick_random()
 	)

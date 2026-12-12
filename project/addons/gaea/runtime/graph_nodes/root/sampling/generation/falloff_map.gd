@@ -1,6 +1,6 @@
 @tool
 class_name GaeaNodeFalloffMap
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Returns a grid that goes from higher values in the center to lower in the borders.
 ## Rate can be adjusted with [param start] and [param end].
 ##
@@ -130,6 +130,10 @@ func _get_title() -> String:
 	return "FalloffMap"
 
 
+func _get_category() -> String:
+	return "Sampling/Generation"
+
+
 func _get_description() -> String:
 	return """Returns a grid that goes from higher values in the center to lower in the borders.
 Rate can be adjusted with [param start] and [param end]."""
@@ -151,13 +155,13 @@ func _get_argument_default_value(arg_name: StringName) -> Variant:
 			return 0.5
 		&"end":
 			return 1.0
-	return super(arg_name)
+	return GaeaValue.get_default_value(get_argument_type(arg_name))
 
 
 func _get_argument_hint(arg_name: StringName) -> Dictionary[String, Variant]:
 	if arg_name == &"shape":
 		return {"options": FalloffShape}
-	return super(arg_name)
+	return {}
 
 
 func _get_output_ports_list() -> Array[StringName]:
@@ -169,11 +173,11 @@ func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaSample:
-	var start: float = _get_arg(&"start", pouch)
-	var end: float = _get_arg(&"end", pouch)
+	var start: float = get_arg(&"start", pouch)
+	var end: float = get_arg(&"end", pouch)
 	var result: GaeaSample = GaeaSample.new()
 	var sampler: FalloffSampler
-	match _get_arg(&"shape", pouch):
+	match get_arg(&"shape", pouch):
 		FalloffShape.SQUARE:
 			sampler = FalloffSamplerSquare.new(pouch.area, start, end)
 		FalloffShape.ROUNDED_SQUARE:
@@ -183,7 +187,7 @@ func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaSamp
 		FalloffShape.SQUIRCLE:
 			sampler = FalloffSamplerSquircle.new(pouch.area, start, end)
 
-	for x in _get_axis_range(Vector3i.AXIS_X, pouch.area):
-		for y in _get_axis_range(Vector3i.AXIS_Y, pouch.area):
+	for x in range(pouch.area.position.x, pouch.area.end.x):
+		for y in range(pouch.area.position.y, pouch.area.end.y):
 			result.set_xyz(x, y, 0, sampler.sample(x, y))
 	return result

@@ -104,7 +104,7 @@ func update() -> void:
 	generation_settings.randomize_seed_on_generate = false
 	generation_settings.seed = graph.preview_seed
 
-	var pouch: GaeaGenerationPouch = GaeaGenerationPouch.new(generation_settings, AABB(Vector3.ZERO, sim_size))
+	var pouch: GaeaGenerationPouch = GaeaGenerationPouch.create(generation_settings, AABB(Vector3.ZERO, sim_size))
 	var data: Variant = node.resource.traverse(selected_output, pouch).get("value")
 	pouch.clear_all_cache()
 

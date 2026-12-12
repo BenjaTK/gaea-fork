@@ -30,16 +30,17 @@ func populate() -> void:
 	clear()
 	var root: TreeItem = create_item()
 	hide_root = true
-	tree_dictionary = _populate_dict_with_files(NODES_FOLDER_PATH, {})
+	tree_dictionary.clear()
+	_populate_with_nodes(tree_dictionary)
 	tree_dictionary["Special"] = {"Frame": &"frame"}
-	var custom_nodes_path: String = GaeaProjectSettings.get_custom_nodes_path()
-	if not custom_nodes_path.is_empty():
-		if DirAccess.dir_exists_absolute(custom_nodes_path):
-			tree_dictionary.merge(_populate_dict_with_files(
-				GaeaProjectSettings.get_custom_nodes_path(), tree_dictionary
-			))
-		else:
-			push_error("The path assigned in gaea/nodes/custom_nodes_path is not a valid path.")
+	#var custom_nodes_path: String = GaeaProjectSettings.get_custom_nodes_path()
+	#if not custom_nodes_path.is_empty():
+		#if DirAccess.dir_exists_absolute(custom_nodes_path):
+			#tree_dictionary.merge(_populate_dict_with_files(
+				#GaeaProjectSettings.get_custom_nodes_path(), tree_dictionary
+			#))
+		#else:
+			#push_error("The path assigned in gaea/nodes/custom_nodes_path is not a valid path.")
 
 
 	_populate_from_dictionary(tree_dictionary, root)
@@ -58,56 +59,55 @@ func _populate_from_dictionary(dictionary: Dictionary, parent_item: TreeItem) ->
 		else:
 			var value: Variant = dictionary.get(key)
 			tree_item.set_metadata(0, value)
-			if value is GaeaNodeResource:
-				tree_item.set_text(0, value.get_tree_name())
+			if value is GaeaNodeTreeItem:
+				tree_item.set_text(0, value.get_title())
 				tree_item.set_icon(0, value.get_icon())
 				tree_item.set_icon_max_width(0, 16)
 
 
-func _populate_dict_with_files(folder_path: String, dict: Dictionary) -> Dictionary:
-	folder_path += ("/" if not folder_path.ends_with("/") else "")
-	var dir := DirAccess.open(folder_path)
-	if dir == null:
-		push_error(error_string(DirAccess.get_open_error()))
-		return {}
+func _populate_with_nodes(dict: Dictionary) -> void:
+	var classes: PackedStringArray
+	var global_classes: Array[Dictionary] = ProjectSettings.get_global_class_list()
+	for global_class in global_classes:
+		var uid: String = ""
+		if global_class.base == &"GaeaNodeCustom":
+			uid = ResourceUID.id_to_text(ResourceLoader.get_resource_uid(global_class.path))
+		else:
+			var current_base: StringName = global_class.base
+			var idx: int = global_classes.find_custom(
+				func(value: Dictionary): return value.class == current_base
+			)
+			while idx != -1:
+				current_base = global_classes[idx].base
+				idx = global_classes.find_custom(
+					func(value: Dictionary): return value.class == current_base
+				)
+			if current_base == &"GaeaNodeCustom":
+				uid = ResourceUID.id_to_text(ResourceLoader.get_resource_uid(global_class.path))
 
-	dir.list_dir_begin()
-	var file_name := dir.get_next()
-	var idx: int = 0
-	while file_name != "":
-		if not dir.current_is_dir() and not file_name.ends_with(".gd"):
-			file_name = dir.get_next()
-			continue
+		if GaeaNodeResource.is_valid_node_resource(uid):
+			classes.append(uid)
 
-		idx += 1
+	classes.append_array(
+		Array(ClassDB.get_inheriters_from_class(&"GaeaNodeResource")).filter(GaeaNodeResource.is_valid_node_resource)
+	)
 
-		var tree_name: String = file_name.get_basename().capitalize()
+	for idx in classes.size():
+		var class_or_uid: String = classes[idx]
+		var resource: GaeaNodeResource
+		if class_or_uid.begins_with("uid://"):
+			resource = load(class_or_uid).new()
+		else:
+			resource = ClassDB.instantiate(class_or_uid)
 
-		var file_path = folder_path + file_name
-		if dir.current_is_dir():
-			_populate_dict_with_files(file_path + "/", dict.get_or_add(tree_name, {}))
-
-		if file_name.ends_with(".gd"):
-			var script := load(file_path)
-			if script is GDScript:
-				var is_valid_node_resource := false
-				var base_script: GDScript = script
-				while is_instance_valid(base_script):
-					base_script = base_script.get_base_script()
-					if base_script == GaeaNodeResource:
-						is_valid_node_resource = true
-						break
-				if is_valid_node_resource:
-					var resource: GaeaNodeResource = script.new()
-					if resource.is_available():
-						var sub_idx: int = 0
-						for item in resource.get_tree_items():
-							sub_idx += 1
-							dict.get_or_add(item.get_tree_name() + str(idx) + str(sub_idx), item)
-		file_name = dir.get_next()
-
-	dict.sort()
-	return dict
+		if resource.is_available():
+			var category_dict: Dictionary = dict
+			for split in resource.get_category().split("/"):
+				category_dict = category_dict.get_or_add(split, {})
+			var sub_idx: int = 0
+			for item in resource.get_tree_items():
+				sub_idx += 1
+				category_dict.get_or_add(item.get_title() + str(idx) + str(sub_idx), item)
 
 
 func _on_item_activated() -> void:
@@ -115,8 +115,12 @@ func _on_item_activated() -> void:
 	if not is_instance_valid(item):
 		return
 	main_view.create_node_popup.hide()
-	if item.get_metadata(0) is GaeaNodeResource:
-		main_view.node_selected_for_creation.emit(item.get_metadata(0))
+	if item.get_metadata(0) is GaeaNodeTreeItem:
+		var tree_item: GaeaNodeTreeItem = item.get_metadata(0)
+		var resource: GaeaNodeResource = load(tree_item.class_name).new()
+		for arg_name in tree_item.default_value_overrides:
+			resource.add_default_value_override(arg_name, tree_item.default_value_overrides[arg_name])
+		main_view.node_selected_for_creation.emit(resource)
 	elif item.get_metadata(0) is StringName:
 		main_view.special_node_selected_for_creation.emit(item.get_metadata(0))
 
@@ -127,9 +131,9 @@ func _on_create_button_pressed() -> void:
 
 func _on_item_selected() -> void:
 	var item: TreeItem = get_selected()
-	if item.get_metadata(0) is GaeaNodeResource:
+	if item.get_metadata(0) is GaeaNodeTreeItem:
 		description_label.set_text(
-			GaeaNodeResource.get_formatted_text(item.get_metadata(0).get_description())
+			GaeaEditorUtils.get_formatted_text(item.get_metadata(0).description)
 		)
 	elif item.get_metadata(0) is StringName:
 		match item.get_metadata(0):
@@ -160,14 +164,11 @@ func _on_search_bar_text_changed(new_text: String) -> void:
 func filter_to_input_type(type: GaeaValue.ArgType) -> void:
 	add_filter(
 		(func(item: TreeItem, match_type: GaeaValue.ArgType) -> bool:
-			if item.get_metadata(0) is not GaeaNodeResource:
+			if item.get_metadata(0) is not GaeaNodeTreeItem:
 				return false
 
-			var node: GaeaNodeResource = item.get_metadata(0)
-			for argument in node.get_arguments_list():
-				if node.has_input_slot(argument) and GaeaValue.is_valid_connection(
-					match_type, node.get_argument_type(argument)
-				):
+			for input_type in item.get_metadata(0).input_types:
+				if GaeaValue.is_valid_connection(match_type, input_type):
 					return true
 
 			return false).bind(type),
@@ -178,13 +179,12 @@ func filter_to_input_type(type: GaeaValue.ArgType) -> void:
 func filter_to_output_type(type: GaeaValue.ArgType) -> void:
 	add_filter(
 		(func(item: TreeItem, match_type: GaeaValue.ArgType) -> bool:
-			if item.get_metadata(0) is not GaeaNodeResource:
+			if item.get_metadata(0) is not GaeaNodeTreeItem:
 				return false
 
-			var node: GaeaNodeResource = item.get_metadata(0)
-			for argument in node.get_output_ports_list():
+			for output_type in item.get_metadata(0).output_types:
 				if GaeaValue.is_valid_connection(
-					node.get_output_port_type(argument), match_type
+					output_type, match_type
 				):
 					return true
 

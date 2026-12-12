@@ -137,7 +137,7 @@ func _get_node_documentation(resource: GaeaNodeResource) -> String:
 	node_path = node_path.trim_prefix(GaeaProjectSettings.get_custom_nodes_path())
 	data.set("category", " > ".join(Array(node_path.split("/", false)).map(func(part: String): return part.capitalize())))
 
-	var extra_title = resource.get_extra_documentation(GaeaNodeResource.DocumentationSection.TITLE)
+	var extra_title = resource.get_extra_documentation(GaeaNodeResource.SECTION_TITLE)
 	if not extra_title.is_empty():
 		data.set("title", resource.get_tree_name() + " " + extra_title)
 	else:
@@ -165,7 +165,7 @@ category: {category}
 			return ""
 		return "\n" + extra + "\n"
 
-	text += get_extra.call(GaeaNodeResource.DocumentationSection.DESCRIPTION)
+	text += get_extra.call(GaeaNodeResource.SECTION_DESCRIPTION)
 
 	# Arguments
 	var arguments: Array[StringName] = resource.get_arguments_list()
@@ -225,7 +225,7 @@ category: {category}
 		text += "|" + ("|".join(column_size.map(func(r_size: int): return "-".repeat(r_size + 2)))) + "|\n"
 		for row in rows:
 			text += line_format % row
-	text += get_extra.call(GaeaNodeResource.DocumentationSection.ARGUMENTS)
+	text += get_extra.call(GaeaNodeResource.SECTION_ARGUMENTS)
 
 	var outputs: Array[StringName] = resource.get_output_ports_list()
 	if outputs.size() > 0:
@@ -242,7 +242,7 @@ category: {category}
 				header,
 			]
 			text += "\n" + resource.get_output_port_description(output)
-	text += get_extra.call(GaeaNodeResource.DocumentationSection.OUTPUTS)
+	text += get_extra.call(GaeaNodeResource.SECTION_OUTPUTS)
 
 	return _bbcode_to_markdown(text)
 

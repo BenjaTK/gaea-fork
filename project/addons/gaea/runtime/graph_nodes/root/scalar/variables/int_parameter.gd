@@ -12,5 +12,9 @@ func _get_title() -> String:
 	return "IntParameter"
 
 
+func _get_category() -> String:
+	return "Scalar/Variables"
+
+
 func _get_description() -> String:
 	return "[code]int[/code] parameter editable in the inspector."

@@ -1,6 +1,6 @@
 @tool
 class_name GaeaNodeTextureSampler
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Samples [param texture] into 4 different sample grids for each channel.
 
 
@@ -11,6 +11,9 @@ func _get_title() -> String:
 func _get_description() -> String:
 	return "Samples [param texture] into 4 different sample grids for each channel."
 
+
+func _get_category() -> String:
+	return "Sampling/Samplers"
 
 # List of all the arguments, preferably in &"snake_case".
 func _get_arguments_list() -> Array[StringName]:
@@ -35,7 +38,7 @@ func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 
 
 func _get_data(output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaSample:
-	var texture: Texture = _get_arg(&"texture", pouch)
+	var texture: Texture = get_arg(&"texture", pouch)
 	if not is_instance_valid(texture):
 		return GaeaValue.get_default_value(GaeaValue.ARG_TYPE_SAMPLE)
 
@@ -53,9 +56,9 @@ func _get_data(output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaSampl
 	if not slices.any(is_instance_valid):
 		return GaeaValue.get_default_value(GaeaValue.ARG_TYPE_SAMPLE)
 
-	for x in _get_axis_range(Vector3i.AXIS_X, pouch.area):
-		for y in _get_axis_range(Vector3i.AXIS_Y, pouch.area):
-			for z in _get_axis_range(Vector3i.AXIS_Z, pouch.area):
+	for x in range(pouch.area.position.x, pouch.area.end.x):
+		for y in range(pouch.area.position.y, pouch.area.end.y):
+			for z in range(pouch.area.position.z, pouch.area.end.z):
 				if slices.size() <= z:
 					break
 

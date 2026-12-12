@@ -27,14 +27,14 @@ func _get_argument_default_value(arg_name: StringName) -> Variant:
 	match arg_name:
 		&"chance":
 			return 50
-	return super(arg_name)
+	return GaeaValue.get_default_value(get_argument_type(arg_name))
 
 
 func _get_argument_hint(arg_name: StringName) -> Dictionary[String, Variant]:
 	match arg_name:
 		&"chance":
 			return {"suffix": "%", "min": 0, "max": 100}
-	return super(arg_name)
+	return {}
 
 
 func _get_argument_description(arg_name: StringName) -> String:
@@ -54,7 +54,7 @@ func _passes_filter(
 	args: Dictionary[StringName, Variant], pouch: GaeaGenerationPouch
 ) -> bool:
 	var chance: float = float(args.get(&"chance")) / 100.0
-	return _get_rng(pouch).randf() <= chance
+	return pouch.get_rng(self).randf() <= chance
 
 func _get_seed(pouch: GaeaGenerationPouch) -> int:
-	return super(pouch) + hash(pouch.area)
+	return pouch.settings.seed + salt + hash(pouch.area)

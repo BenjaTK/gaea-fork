@@ -33,17 +33,28 @@ static var operation_definitions: Dictionary[Operation, Definition] = {
 	),
 }
 
+
+func _init() -> void:
+	argument_value_changed.connect(_on_argument_value_changed)
+
+
 func _get_title() -> String:
 	return "VectorOp"
 
 
-func _get_description() -> String:
-	if get_tree_name() == _get_title():
-		if not (has_meta(&"_gaea_graph_node") and is_instance_valid(get_meta(&"_gaea_graph_node"))):
-			return "Operation between 2 [code]Vector[/code]s."
+func _get_category() -> String:
+	return "Vector/Operations"
 
-	var vector_name := _get_vector_type_name()
-	match _get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM):
+
+func _get_description() -> String:
+	return _get_description_for_type_and_operation(
+		_get_vector_type(), get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)
+	)
+
+
+func _get_description_for_type_and_operation(type: VectorType, operation: Operation) -> String:
+	var vector_name := _get_vector_type_name(type)
+	match operation:
 		Operation.ADD:
 			return "Sums 2 [code]%s[/code]s." % vector_name
 		Operation.SUBTRACT:
@@ -55,13 +66,14 @@ func _get_description() -> String:
 	return ""
 
 
-func _get_tree_items() -> Array[GaeaNodeResource]:
-	var items: Array[GaeaNodeResource]
-	items.append_array(super())
-	for vector_type in VectorType.keys():
+func _get_tree_items() -> Array[GaeaNodeTreeItem]:
+	var items: Array[GaeaNodeTreeItem]
+	items.append(get_default_tree_item())
+	items[0].set_description("Operation between 2 [code]Vector[/code]s.")
+	for vector_type in VectorType.values():
 		for operation in operation_definitions.keys():
-			var item: GaeaNodeResource = get_script().new()
-			item.set_tree_name_override(
+			var item: GaeaNodeTreeItem = get_default_tree_item()
+			item.set_title(
 				(
 					"%s (%s)"
 					% [
@@ -70,8 +82,10 @@ func _get_tree_items() -> Array[GaeaNodeResource]:
 					]
 				)
 			)
-			item.set_default_argument_value_override(&"type", VectorType[vector_type])
-			item.set_default_argument_value_override(&"operation", operation)
+			item.set_icon(GaeaValue.get_display_icon(vector_type))
+			item.set_description(_get_description_for_type_and_operation(vector_type, operation))
+			item.add_default_value_override(&"type", vector_type)
+			item.add_default_value_override(&"operation", operation)
 			items.append(item)
 	return items
 
@@ -79,13 +93,13 @@ func _get_tree_items() -> Array[GaeaNodeResource]:
 func _get_arguments_list() -> Array[StringName]:
 	var array: Array[StringName] = super()
 	array.append(&"operation")
-	array.append_array(operation_definitions.get(_get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)).args)
+	array.append_array(operation_definitions.get(get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)).args)
 	return array
 
 
 func _get_argument_display_name(arg_name: StringName) -> String:
 	if arg_name == &"operation" or arg_name == &"type":
-		return super(arg_name)
+		return arg_name.capitalize()
 	return arg_name
 
 
@@ -114,7 +128,7 @@ func _get_argument_default_value(arg_name: StringName) -> Variant:
 
 func _on_argument_value_changed(arg_name: StringName, new_value: Variant) -> void:
 	if arg_name == &"operation":
-		notify_argument_list_changed()
+		notify_arguments_list_changed()
 	super(arg_name, new_value)
 
 
@@ -123,7 +137,7 @@ func _get_output_ports_list() -> Array[StringName]:
 
 
 func _get_output_port_display_name(_output_name: StringName) -> String:
-	return operation_definitions[_get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)].output
+	return operation_definitions[get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)].output
 
 
 func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
@@ -131,10 +145,10 @@ func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> Variant:
-	var operation: Operation = _get_arg(&"operation", pouch) as Operation
+	var operation: Operation = get_arg(&"operation", pouch) as Operation
 	var args: Array
 	for arg_name: StringName in operation_definitions[operation].args:
-		args.append(_get_arg(arg_name, pouch))
+		args.append(get_arg(arg_name, pouch))
 	return _get_new_value(operation, args)
 
 

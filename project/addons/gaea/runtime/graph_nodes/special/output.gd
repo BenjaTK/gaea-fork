@@ -1,6 +1,6 @@
 @tool
 class_name GaeaNodeOutput
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Outputs the generated grid via [signal GaeaGenerator.generation_finished].
 ##
 ## All Gaea graphs should lead to this node. When a generation is needed,
@@ -13,6 +13,10 @@ extends GaeaNodeResource
 
 func _get_title() -> String:
 	return "Output"
+
+
+func _is_available() -> bool:
+	return false
 
 
 func _get_arguments_list() -> Array[StringName]:
@@ -76,7 +80,7 @@ func _has_argument_editor(_arg_name: StringName) -> bool:
 ## Start generation for [param area], using [param pouch]'s pouch.
 func execute(pouch: GaeaGenerationPouch) -> GaeaResult:
 	var start_time := Time.get_ticks_msec()
-	_log_execute("Start", pouch.area)
+	graph.log(GaeaGraph.Log.EXECUTE, "Start Area %s on %s" % [pouch.area, get_title()])
 
 	var grid: GaeaResult = GaeaResult.new()
 	for layer_idx in graph.layers.size():
@@ -85,16 +89,16 @@ func execute(pouch: GaeaGenerationPouch) -> GaeaResult:
 			grid.add_layer(layer_idx, null, layer_resource)
 			continue
 
-		_log_layer("Start", layer_idx)
+		graph.log(GaeaGraph.Log.EXECUTE, "Start Layer %d on %s" % [layer_idx, get_title()])
 
-		var layer_data: Variant = _get_arg(&"%d" % layer_idx, pouch)
+		var layer_data: Variant = get_arg(&"%d" % layer_idx, pouch)
 		grid.add_layer(layer_idx, layer_data, layer_resource)
 		traversed.emit(&"%d" % layer_idx, grid, pouch)
 
-		_log_layer("End", layer_idx)
+		graph.log(GaeaGraph.Log.EXECUTE, "End Layer %d on %s" % [layer_idx, get_title()])
 
-	_log_execute("End", pouch.area)
-	_log_time("Generation", Time.get_ticks_msec() - start_time)
+	graph.log(GaeaGraph.Log.EXECUTE, "Start Area %s on %s" % [pouch.area, get_title()])
+	graph.log(GaeaGraph.Log.EXECUTE, "Generation took %sms. on %s" % [Time.get_ticks_msec() - start_time, _get_title()])
 
 	return grid
 
@@ -105,12 +109,12 @@ func _get_scene_script() -> GDScript:
 
 
 ## Output nodes have a special titlebar color.
-func get_title_color() -> Color:
+func _get_title_color() -> Color:
 	if Engine.is_editor_hint():
 		# gdlint:ignore = duplicated-load
 		var gaea_editor_settings: GDScript = load("uid://duu3vekk7pxwk")
 		return gaea_editor_settings.get_configured_output_color()
-	return super()
+	return Color.WHITE
 
 
 func _get_output_ports_list() -> Array[StringName]:

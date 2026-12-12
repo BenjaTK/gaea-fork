@@ -1,7 +1,7 @@
 # meta-description: Node with an enum to be used in the Gaea editor.
 @tool
 # class_name GaeaNode...
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Node description.
 
 

@@ -1,15 +1,13 @@
 @tool
 @abstract
 class_name GaeaNodeMapper
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Abstract class for mappers.
 
 
-func _get_extra_documentation(for_section: DocumentationSection) -> String:
-	if for_section == DocumentationSection.DESCRIPTION:
-		return ("A cell being mapped to [param material] means that, in the output Map, " +
-				"that cell will contain that material.")
-	return super(for_section)
+
+func _get_category() -> String:
+	return "Map/Mappers"
 
 
 func _get_arguments_list() -> Array[StringName]:
@@ -27,7 +25,7 @@ func _get_argument_description(arg_name: StringName) -> String:
 		&"material":
 			return "The [GaeaMaterial] used for the mapping."
 		_:
-			return super(arg_name)
+			return ""
 
 
 func _get_output_ports_list() -> Array[StringName]:
@@ -48,30 +46,32 @@ func _get_output_port_description(_output_name: StringName) -> String:
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaMap:
 	var result: GaeaMap = GaeaMap.new()
-	var reference_sample: GaeaSample = _get_arg(&"reference", pouch)
-	var material := _get_arg(&"material", pouch) as GaeaMaterial
+	var reference_sample: GaeaSample = get_arg(&"reference", pouch)
+	var material := get_arg(&"material", pouch) as GaeaMaterial
 
 	if not is_instance_valid(material):
-		_log_error("Invalid material provided", graph.resources.find(self))
+		#_log_error("Invalid material provided", graph.resources.find(self)) TODO: Implement logging.
 		return result
 
-	var rng: RandomNumberGenerator = _get_rng(pouch)
+	var rng: RandomNumberGenerator = pouch.get_rng(self)
 
 	material = material.prepare_sample(rng)
 	if not is_instance_valid(material):
-		material = _get_arg(&"material", pouch)
-		var error := (
-			"Recursive limit reached (%d): Invalid material provided at %s"
-			% [GaeaMaterial.RECURSIVE_LIMIT, material.resource_path]
-		)
-		_log_error(error, graph.resources.find(self))
+		material = get_arg(&"material", pouch)
+		if graph.has_node(id):
+			printerr("%s:%s in node '%s' - Recursive limit reached (%d): Invalid material provided at %s" % [
+				resource_path,
+				graph.get_node_position(id),
+				get_title(),
+				GaeaMaterial.RECURSIVE_LIMIT, material.resource_path
+			])
 		return result
 
 	var args: Dictionary[StringName, Variant]
 	for arg in get_arguments_list():
 		if arg == &"reference" or arg == &"material":
 			continue
-		args.set(arg, _get_arg(arg, pouch))
+		args.set(arg, get_arg(arg, pouch))
 
 	for cell in reference_sample.get_cells():
 		if _passes_mapping(reference_sample, cell, args):

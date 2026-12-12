@@ -33,7 +33,8 @@ sources = [
     Glob("src/*.cpp"),
     Glob("src/nodes/*.cpp"),
     Glob("src/resources/*.cpp"),
-    Glob("src/resources/materials/*.cpp")
+    Glob("src/resources/materials/*.cpp"),
+    Glob("src/resources/gaea_nodes/*.cpp")
     ]
 
 if env["target"] in ["editor", "template_debug"]:

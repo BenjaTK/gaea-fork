@@ -140,11 +140,12 @@ Variant GaeaValue::get_default_value(const ArgType type) {
             return memnew(GaeaMap);
         case ARG_TYPE_NEIGHBORS:
             return TypedArray<Vector3i>();
-        case ARG_TYPE_RULES:
+        case ARG_TYPE_FLAGS:
             return TypedArray<int>();
-        case ARG_TYPE_VARIABLE_NAME: {
+        case ARG_TYPE_RULES:
             return Dictionary(Dictionary(), Variant::VECTOR3I, "", Variant(), Variant::BOOL, "", Variant());
-        }
+        case ARG_TYPE_CATEGORY:
+            return false;
         default:
             return Variant();
     }

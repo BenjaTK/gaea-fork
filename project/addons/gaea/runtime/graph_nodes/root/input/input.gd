@@ -1,9 +1,17 @@
 @tool
 class_name GaeaNodeInput
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Returns different input variables.
 
 enum InputVar { WORLD_SIZE, AREA_SIZE, AREA_POSITION, AREA_END }
+
+
+func _init() -> void:
+	argument_value_changed.connect(_on_argument_value_changed)
+
+
+func _get_category() -> String:
+	return "Input"
 
 
 func _get_title() -> String:
@@ -11,7 +19,11 @@ func _get_title() -> String:
 
 
 func _get_description() -> String:
-	match _get_arg_safe(&"input", GaeaValue.ARG_TYPE_ENUM):
+	return _get_description_for_var(get_arg_safe(&"input", GaeaValue.ARG_TYPE_ENUM))
+
+
+func _get_description_for_var(input_var: InputVar) -> String:
+	match input_var:
 		InputVar.WORLD_SIZE:
 			return "Outputs the [param world_size] parameter in the generator's inspector."
 		InputVar.AREA_SIZE:
@@ -20,15 +32,17 @@ func _get_description() -> String:
 			return "Outputs the position of the area being currently generated."
 		InputVar.AREA_END:
 			return "Outputs the bottom right corner position of the area being currently generated."
-	return super()
+	return ""
 
 
-func _get_tree_items() -> Array[GaeaNodeResource]:
-	var items: Array[GaeaNodeResource]
-	for input_type in InputVar.values():
-		var item: GaeaNodeResource = get_script().new()
-		item.set_default_argument_value_override(&"input", input_type)
-		item.set_tree_name_override(InputVar.find_key(input_type).to_pascal_case())
+func _get_tree_items() -> Array[GaeaNodeTreeItem]:
+	var items: Array[GaeaNodeTreeItem]
+	for input_var in InputVar.values():
+		var item: GaeaNodeTreeItem = get_default_tree_item()
+		item.set_icon(GaeaNodeInput.get_var_icon(input_var))
+		item.set_title(InputVar.find_key(input_var).to_pascal_case())
+		item.set_description(_get_description_for_var(input_var))
+		item.add_default_value_override(&"input", input_var)
 		items.append(item)
 
 	return items
@@ -39,7 +53,7 @@ func _get_argument_type(_arg_name: StringName) -> GaeaValue.ArgType:
 
 
 func _on_argument_value_changed(_arg_name: StringName, _new_value: Variant) -> void:
-	notify_argument_list_changed()
+	notify_arguments_list_changed()
 
 
 func _get_output_ports_list() -> Array[StringName]:
@@ -63,7 +77,7 @@ func _get_overridden_output_port_idx(_output_name: StringName) -> int:
 
 
 func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
-	return GaeaNodeInput.get_var_type(_get_arg_safe(&"input", GaeaValue.ARG_TYPE_ENUM))
+	return GaeaNodeInput.get_var_type(get_arg_safe(&"input", GaeaValue.ARG_TYPE_ENUM))
 
 
 func _get_output_port_description(_output_name: StringName) -> String:
@@ -85,7 +99,7 @@ static func get_var_type(input: InputVar) -> GaeaValue.ArgType:
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> Variant:
-	match _get_arg(&"input", pouch):
+	match get_arg(&"input", pouch):
 		InputVar.WORLD_SIZE:
 			return pouch.settings.world_size
 		InputVar.AREA_SIZE:

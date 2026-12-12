@@ -8,6 +8,10 @@ func _get_variant_type() -> int:
 	return TYPE_VECTOR2
 
 
+func _get_category() -> String:
+	return "Vector/Variables"
+
+
 func _get_title() -> String:
 	return "Vector2Parameter"
 

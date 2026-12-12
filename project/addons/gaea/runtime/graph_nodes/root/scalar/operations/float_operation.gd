@@ -8,12 +8,12 @@ func _get_title() -> String:
 	return "FloatOp"
 
 
-func _get_description() -> String:
-	if get_tree_name() == "FloatOp":
-		if not (has_meta(&"_gaea_graph_node") and is_instance_valid(get_meta(&"_gaea_graph_node"))):
-			return "Operation between 2 [code]float[/code] numbers."
+func _get_category() -> String:
+	return "Scalar/Operations"
 
-	match _get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM):
+
+func _get_description_for_operation(operation: Operation) -> String:
+	match operation:
 		Operation.ADD:
 			return "Sums 2 [code]float[/code] numbers."
 		Operation.SUBTRACT:
@@ -23,7 +23,7 @@ func _get_description() -> String:
 		Operation.DIVIDE:
 			return "Divides 2 [code]float[/code] numbers together."
 		_:
-			return super()
+			return super(operation)
 
 
 func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:

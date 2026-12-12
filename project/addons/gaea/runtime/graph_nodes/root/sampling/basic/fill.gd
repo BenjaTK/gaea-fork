@@ -1,7 +1,11 @@
 @tool
 class_name GaeaNodeFill
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Fills the grid with [param value].
+
+
+func _get_category() -> String:
+	return "Sampling/Basic"
 
 
 func _get_title() -> String:
@@ -29,7 +33,7 @@ func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaSample:
-	var value: float = _get_arg(&"value", pouch)
+	var value: float = get_arg(&"value", pouch)
 	var sample := GaeaSample.new()
 	sample.fill(pouch.area, value)
 	return sample

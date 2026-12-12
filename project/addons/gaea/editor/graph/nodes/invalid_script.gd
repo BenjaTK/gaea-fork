@@ -14,11 +14,10 @@ class EditedObject extends RefCounted:
 	@export var uid: String:
 		set(value):
 			uid = value
-			is_script_valid = GaeaNodeResource.is_valid_node_resource(value)
-			if is_script_valid.is_empty():
+			if GaeaNodeResource.is_valid_node_resource(value):
 				is_script_valid = "Yes, press the reload button above to reload the graph."
 			else:
-				is_script_valid = "No: %s" % is_script_valid
+				is_script_valid = "No."
 	@export_tool_button("Reload graph", "Reload")
 	var reload_graph_action: Callable
 	@export_multiline var is_script_valid: String = ""

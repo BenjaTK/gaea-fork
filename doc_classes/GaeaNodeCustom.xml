@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GaeaNodeCustom" inherits="GaeaNodeResource" api_type="extension" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Virtual class to define custom [GaeaNodeResource] for use in the Gaea editor.
+	</brief_description>
+	<description>
+		By inheriting this class and overriding the provided virtual methods you can create a node with custom behavior for use in [GaeaGraph]s.
+		In order for the node to be registered, you must use the [code]@tool[/code] annotation and provide a [code]class_name[/code] for your custom script. For example:
+		[codeblock]
+		@tool
+		class_name MyNode
+		extends GaeaNodeCustom
+		[/codeblock]
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="_get_argument_default_value" qualifiers="virtual const">
+			<return type="Variant" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Override this method to define default values for the arguments.
+				Defining this method is [b]optional[/b]. If not overridden, will use [method GaeaValue.get_default_value] for the specified argument's type.
+			</description>
+		</method>
+		<method name="_get_argument_description" qualifiers="virtual const">
+			<return type="String" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Override this method to define the description of the associated custom node in the graph editor.
+				Defining this method is [b]optional[/b].
+			</description>
+		</method>
+		<method name="_get_argument_display_name" qualifiers="virtual const">
+			<return type="String" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Override this method to define displayed names for the arguments.
+				Defining this method is [b]optional[/b]. If not overridden, will return [param arg_name] capitalized.
+			</description>
+		</method>
+		<method name="_get_argument_hint" qualifiers="virtual const">
+			<return type="Dictionary" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Override this method to define hints for the arguments. For example, this method could return [code]{ "min": 1, "max": 3}[/code] for an argument of type [code]int[/code] and the argument's editor won't allow the values to go outside that range.
+				Defining this method is [b]optional[/b].
+			</description>
+		</method>
+		<method name="_get_argument_type" qualifiers="virtual required const">
+			<return type="int" enum="GaeaValue.ArgType" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Override this method to define the types of the arguments.
+				Defining this method is [b]required[/b].
+			</description>
+		</method>
+		<method name="_get_arguments_list" qualifiers="virtual required const">
+			<return type="StringName[]" />
+			<description>
+				Override this method to define the list of arguments the node has. Preferably a list of [code]snake_case[/code] keys.
+				Defining this method is [b]required[/b].
+			</description>
+		</method>
+		<method name="_get_category" qualifiers="virtual const">
+			<return type="String" />
+			<description>
+				Override this method to define the path to the associated entry in the graph editor's Create Node dialog. For example, "MyGame/MyCustomNodes".
+				Defining this method is [b]optional[/b]. If not overridden, the node will be filed under the "Addons" category.
+			</description>
+		</method>
+		<method name="_get_custom_save_data" qualifiers="virtual const">
+			<return type="Dictionary" />
+			<description>
+				Override this method to define custom data to be saved in addition to the node's salt and argument values. This data can then be loaded in [method _load_additional_save_data].
+				Defining this method is [b]optional[/b].
+			</description>
+		</method>
+		<method name="_get_data" qualifiers="virtual required const">
+			<return type="Variant" />
+			<param index="0" name="output_port" type="StringName" />
+			<param index="1" name="pouch" type="GaeaGenerationPouch" />
+			<description>
+				Override this method to define the data the node will output. This is where the actual behavior of the node lies.
+				Defining this method is [b]required[/b].
+			</description>
+		</method>
+		<method name="_get_description" qualifiers="virtual const">
+			<return type="String" />
+			<description>
+				Override this method to define the node's description.
+				Defining this method is [b]optional[/b].
+			</description>
+		</method>
+		<method name="_get_output_port_description" qualifiers="virtual const">
+			<return type="String" />
+			<param index="0" name="output_name" type="StringName" />
+			<description>
+				Override this method to define descriptions for the output ports.
+				Defining this method is [b]optional[/b].
+			</description>
+		</method>
+		<method name="_get_output_port_display_name" qualifiers="virtual const">
+			<return type="String" />
+			<param index="0" name="output_name" type="StringName" />
+			<description>
+				Override this method to define the displayed names of the output ports.
+				Defining this method is [b]optional[/b]. If not overridden, will return [param output_name] capitalized.
+			</description>
+		</method>
+		<method name="_get_output_port_type" qualifiers="virtual required const">
+			<return type="int" enum="GaeaValue.ArgType" />
+			<param index="0" name="output_name" type="StringName" />
+			<description>
+				Override this method to define the types of the output ports.
+				Defining this method is [b]required[/b].
+			</description>
+		</method>
+		<method name="_get_output_ports_list" qualifiers="virtual required const">
+			<return type="StringName[]" />
+			<description>
+				Override this method to define the list of output ports the node has.
+				Defining this method is [b]required[/b].
+			</description>
+		</method>
+		<method name="_get_overridden_output_port_idx" qualifiers="virtual const">
+			<return type="int" />
+			<param index="0" name="output_name" type="StringName" />
+			<description>
+				Override this method to change the port index for certain output ports. See [method GaeaNodeResource.get_overridden_output_port_idx].
+				Defining this method is [b]optional[/b].
+			</description>
+		</method>
+		<method name="_get_required_arguments" qualifiers="virtual const">
+			<return type="StringName[]" />
+			<description>
+				Override this method to define the list of arguments that have to be connected for the node to work properly. Keys must match the ones in [method _get_arguments_list].
+				Defining this method is [b]optional[/b].
+			</description>
+		</method>
+		<method name="_get_scene" qualifiers="virtual const">
+			<return type="PackedScene" />
+			<description>
+				Override this method to define the scene that will be added to the graph editor to represent this node. Has to extend [GaeaEditorGraphNode].
+				Defining this method is [b]optional[b].
+			</description>
+		</method>
+		<method name="_get_scene_script" qualifiers="virtual const">
+			<return type="GDScript" />
+			<description>
+				Override this method to define the script that the node's scene will use. Has to extend [GaeaEditorGraphNode].
+				Defining this method is [b]optional[/b].
+			</description>
+		</method>
+		<method name="_get_seed" qualifiers="virtual const">
+			<return type="int" />
+			<param index="0" name="pouch" type="GaeaGenerationPouch" />
+			<description>
+				Override this method to define the randomization seed of the node.
+				Defining this method is [b]optional[/b]. If not overridden, returns [code]pouch.settings.seed + salt[/code].
+			</description>
+		</method>
+		<method name="_get_title" qualifiers="virtual required const">
+			<return type="String" />
+			<description>
+				Override this method to define the node's title in the graph editor.
+				Defining this method is [b]required[/b].
+			</description>
+		</method>
+		<method name="_get_title_color" qualifiers="virtual const">
+			<return type="Color" />
+			<description>
+				Override this method to define the node's header color in the graph editor.
+				Defining this method is [b]optional[/b].
+			</description>
+		</method>
+		<method name="_get_tree_items" qualifiers="virtual const">
+			<return type="GaeaNodeTreeItem[]" />
+			<description>
+				Override this method to define the list of entries that will be added to the Create Node dialog under the node's category. This allows to create multiple entries with different default values, titles and descriptions with the same script. See [GaeaNodeTreeItem].
+				Defining this method is [b]optional[/b]. If not overridden, will return an array with only the return value of [method GaeaNodeResource.get_default_tree_item].
+			</description>
+		</method>
+		<method name="_get_type" qualifiers="virtual const">
+			<return type="int" enum="GaeaValue.ArgType" />
+			<description>
+				Override this method to define the node's type.
+				Defining this method is [b]optional[/b]. If not overridden, will return the type of the last output port.
+			</description>
+		</method>
+		<method name="_has_argument_editor" qualifiers="virtual const">
+			<return type="bool" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Override this method to define which arguments have editors inside the noed.
+				Defining this method is [b]optional[/b]. If not overridden, returns [code]true[/code].
+			</description>
+		</method>
+		<method name="_has_documentation_button" qualifiers="virtual const">
+			<return type="bool" />
+			<description>
+				Override this method to define whether this node will show a button to open class documentation.
+				Defining this method is [b]optional[/b]. If not overridden, returns [code]true[/code].
+			</description>
+		</method>
+		<method name="_has_input_slot" qualifiers="virtual const">
+			<return type="bool" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Override this method is to define which arguments have input slots. Only arguments of a wireable type can have one (see [GaeaValue.is_wireable]).
+				Defining this method is [b]optional[/b]. If not overridden, returns [code]true[/code] if the argument's type is wireable.
+			</description>
+		</method>
+		<method name="_is_available" qualifiers="virtual const">
+			<return type="bool" />
+			<description>
+				Override this method to define whether this node is visible in the Create Node dialog.
+				Defining this method is [b]optional[/b]. If not overridden, the node is always visible.
+			</description>
+		</method>
+		<method name="_load_additional_save_data" qualifiers="virtual const">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<description>
+				Override this method to load any data saved with [method _get_custom_save_data].
+			</description>
+		</method>
+	</methods>
+</class>

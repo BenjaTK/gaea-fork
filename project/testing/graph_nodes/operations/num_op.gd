@@ -9,7 +9,7 @@ func before():
 
 
 func _assert_operation_result(args: Array[Variant], expected: float) -> void:
-	var pouch: GaeaGenerationPouch = GaeaGenerationPouch.new(GaeaGenerationSettings.new(), AABB())
+	var pouch: GaeaGenerationPouch = GaeaGenerationPouch.create(GaeaGenerationSettings.new(), AABB())
 	pouch.settings.seed = 0
 	var graph: GaeaGraph = GaeaGraph.new()
 	graph.ensure_initialized()

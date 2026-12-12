@@ -1,6 +1,6 @@
 @tool
 class_name GaeaNodeComposeRange
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Composes a range value from 2 numbers, [param min] and [param max].
 ##
 ## Ranges internally have the following format:
@@ -11,6 +11,10 @@ extends GaeaNodeResource
 ## }
 ## [/codeblock]
 ## See [enum GaeaValue.ArgType].
+
+
+func _get_category() -> String:
+	return "Range/Composition"
 
 
 func _get_title() -> String:
@@ -43,6 +47,6 @@ func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> Dictionary[String, float]:
 	return {
-		"min": _get_arg(&"min", pouch),
-		"max": _get_arg(&"max", pouch),
+		"min": get_arg(&"min", pouch),
+		"max": get_arg(&"max", pouch),
 	}

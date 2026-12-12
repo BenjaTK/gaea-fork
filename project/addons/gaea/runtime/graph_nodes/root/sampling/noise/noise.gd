@@ -1,7 +1,7 @@
 @tool
 @abstract
 class_name GaeaNodeNoise
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Creates a grid of values from [code]0.0[/code] to [code]1.0[/code] based on a noise algorithm.
 ##
 ## Base class for both the 2D and 3D version of this node.
@@ -24,6 +24,10 @@ func _get_description() -> String:
 	return "Creates a grid of values from [code]0[/code] to [code]1[/code] based on a noise algorithm."
 
 
+func _get_category() -> String:
+	return "Sampling/Noise"
+
+
 func _get_arguments_list() -> Array[StringName]:
 	return [&"type", &"frequency", &"lacunarity", &"octaves", &"offset"]
 
@@ -41,7 +45,7 @@ func _get_argument_type(arg_name: StringName) -> GaeaValue.ArgType:
 func _get_argument_hint(arg_name: StringName) -> Dictionary[String, Variant]:
 	if arg_name == &"type":
 		return { "options": NoiseType }
-	return super(arg_name)
+	return {}
 
 
 func _get_argument_default_value(arg_name: StringName) -> Variant:
@@ -54,7 +58,7 @@ func _get_argument_default_value(arg_name: StringName) -> Variant:
 			return 2.0
 		&"octaves":
 			return 5
-	return super(arg_name)
+	return GaeaValue.get_default_value(get_argument_type(arg_name))
 
 
 func _get_output_ports_list() -> Array[StringName]:
@@ -68,16 +72,16 @@ func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaSample:
 	var noise: FastNoiseLite = FastNoiseLite.new()
 	noise.seed = pouch.settings.seed + salt
-	noise.noise_type = _get_arg(&"type", pouch) as FastNoiseLite.NoiseType
+	noise.noise_type = get_arg(&"type", pouch) as FastNoiseLite.NoiseType
 
-	noise.frequency = _get_arg(&"frequency", pouch)
-	noise.fractal_octaves = _get_arg(&"octaves", pouch)
-	noise.fractal_lacunarity = _get_arg(&"lacunarity", pouch)
-	noise.offset = _get_arg(&"offset", pouch)
+	noise.frequency = get_arg(&"frequency", pouch)
+	noise.fractal_octaves = get_arg(&"octaves", pouch)
+	noise.fractal_lacunarity = get_arg(&"lacunarity", pouch)
+	noise.offset = get_arg(&"offset", pouch)
 	var result: GaeaSample = GaeaSample.new()
-	for x in _get_axis_range(Vector3i.AXIS_X, pouch.area):
-		for y in _get_axis_range(Vector3i.AXIS_Y, pouch.area):
-			for z in _get_axis_range(Vector3i.AXIS_Z, pouch.area):
+	for x in range(pouch.area.position.x, pouch.area.end.x):
+		for y in range(pouch.area.position.y, pouch.area.end.y):
+			for z in range(pouch.area.position.z, pouch.area.end.z):
 				var noise_value := _get_noise_value(Vector3i(x, y, z), noise)
 				result.set_xyz(x, y, z, (noise_value + 1.0) * 0.5)
 	return result

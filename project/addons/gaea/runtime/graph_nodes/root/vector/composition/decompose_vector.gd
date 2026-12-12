@@ -9,11 +9,20 @@ func _get_title() -> String:
 
 
 func _get_description() -> String:
+	return _get_description_for_type(_get_vector_type())
+
+
+func _get_category() -> String:
+	return "Vector/Composition"
+
+
+func _get_description_for_type(type: VectorType) -> String:
 	return (
 		"Decomposes a [code]%s[/code] into %d [code]float[/code]s."
-		% [_get_vector_type_name(), _get_output_ports_list().size()]
+		% [
+			_get_vector_type_name(type),
+			2 if (type == VectorType.VECTOR2 or type == VectorType.VECTOR2I) else 3]
 	)
-
 
 #region Arguments
 func _get_arguments_list() -> Array[StringName]:
@@ -52,17 +61,19 @@ func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 #endregion
 
 
-func _get_tree_items() -> Array[GaeaNodeResource]:
-	var array: Array[GaeaNodeResource] = []
+func _get_tree_items() -> Array[GaeaNodeTreeItem]:
+	var array: Array[GaeaNodeTreeItem] = []
 
 	for i in VectorType.values():
-		var item: GaeaNodeResource = get_script().new()
-		item.set_default_argument_value_override(&"type", i)
-		item.set_tree_name_override(_get_vector_type_name(i) + "Decompose")
+		var item: GaeaNodeTreeItem = get_default_tree_item()
+		item.add_default_value_override(&"type", i)
+		item.set_icon(GaeaValue.get_display_icon(i))
+		item.set_title(_get_vector_type_name(i) + "Decompose")
+		item.set_description(_get_description_for_type(i))
 		array.append(item)
 
 	return array
 
 
 func _get_data(output_port: StringName, pouch: GaeaGenerationPouch) -> float:
-	return _get_arg(&"vector", pouch)[output_port]
+	return get_arg(&"vector", pouch)[output_port]

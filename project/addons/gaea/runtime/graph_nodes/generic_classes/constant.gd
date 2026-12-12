@@ -1,7 +1,7 @@
 @tool
 @abstract
 class_name GaeaNodeConstant
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Generic class for [b]TypeConstant[/b] nodes. See [enum GaeaValue.ArgType].
 ##
 ## Accepts no inputs and has only one output, [param value].
@@ -40,4 +40,4 @@ func _get_overridden_output_port_idx(_output_name: StringName) -> int:
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> Variant:
-	return _get_arg(&"value", pouch)
+	return get_arg(&"value", pouch)

@@ -53,7 +53,7 @@ func _get_results() -> GaeaResult:
 ## Sets [member GaeaGenerationPouch.cancelled] when [method cancel] is called.
 func _on_cancel() -> void:
 	if is_instance_valid(pouch):
-		pouch.cancelled = true
+		pouch.cancel()
 #endregion
 
 

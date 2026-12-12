@@ -1,6 +1,6 @@
 @tool
 class_name GaeaNodeToHeight
-extends GaeaNodeResource
+extends GaeaNodeCustom
 #gdlint:disable = max-line-length
 ## Transforms [param reference] into a new sample grid where the height of each column is determined by [param height_offset] + ([param reference] * [param displacement_intensity])
 ##
@@ -24,9 +24,17 @@ func _get_title() -> String:
 
 
 func _get_description() -> String:
+	return _get_description_for_type(get_arg_safe(&"type", GaeaValue.ARG_TYPE_ENUM))
+
+
+func _get_category() -> String:
+	return "Sampling/Transformation"
+
+
+func _get_description_for_type(type: Type) -> String:
 	var desc: String = """Transforms [param reference] into a new sample grid \
 where the height of each column is determined by [param height_offset] + ([param reference] * [param displacement_intensity])."""
-	match _get_arg_safe(&"type", GaeaValue.ARG_TYPE_ENUM):
+	match type:
 		Type.TYPE_2D:
 			desc += "\n\nReferences all the x values of the [param reference_y] row."
 		Type.TYPE_3D:
@@ -34,12 +42,13 @@ where the height of each column is determined by [param height_offset] + ([param
 	return desc
 
 
-func _get_tree_items() -> Array[GaeaNodeResource]:
-	var items: Array[GaeaNodeResource]
+func _get_tree_items() -> Array[GaeaNodeTreeItem]:
+	var items: Array[GaeaNodeTreeItem]
 	for type in Type.values():
-		var item: GaeaNodeToHeight = get_script().new()
-		item.set_tree_name_override(_get_title() + ("2D" if _get_arg_safe(&"type", GaeaValue.ARG_TYPE_ENUM) == Type.TYPE_2D else "3D"))
-		item.set_default_argument_value_override(&"type", type)
+		var item: GaeaNodeTreeItem = get_default_tree_item()
+		item.set_title(_get_title() + ("2D" if get_arg_safe(&"type", GaeaValue.ARG_TYPE_ENUM) == Type.TYPE_2D else "3D"))
+		item.set_description(_get_description_for_type(type))
+		item.add_default_value_override(&"type", type)
 		items.append(item)
 
 	return items
@@ -63,7 +72,7 @@ func _get_argument_default_value(arg_name: StringName) -> Variant:
 	match arg_name:
 		&"displacement_intensity": return 16
 		&"gradient_intensity": return 1.0
-	return super(arg_name)
+	return GaeaValue.get_default_value(get_argument_type(arg_name))
 
 
 func _get_argument_hint(arg_name: StringName) -> Dictionary[String, Variant]:
@@ -72,7 +81,7 @@ func _get_argument_hint(arg_name: StringName) -> Dictionary[String, Variant]:
 			"options": Type,
 			"display_name_provider": func(_id: int, key: String) -> String: return key.trim_prefix("TYPE_")
 		}
-	return super(arg_name)
+	return {}
 
 
 func _get_output_ports_list() -> Array[StringName]:
@@ -84,26 +93,26 @@ func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaSample:
-	var sample_reference: GaeaSample = _get_arg(&"reference", pouch)
-	var row: int = _get_arg(&"reference_y", pouch)
-	var height_offset: int = _get_arg(&"height_offset", pouch)
-	var displacement: int = _get_arg(&"displacement_intensity", pouch)
-	var gradient_intensity: float = _get_arg(&"gradient_intensity", pouch)
+	var sample_reference: GaeaSample = get_arg(&"reference", pouch)
+	var row: int = get_arg(&"reference_y", pouch)
+	var height_offset: int = get_arg(&"height_offset", pouch)
+	var displacement: int = get_arg(&"displacement_intensity", pouch)
+	var gradient_intensity: float = get_arg(&"gradient_intensity", pouch)
 	var result: GaeaSample = GaeaSample.new()
-	var type: Type = _get_arg(&"type", pouch) as Type
+	var type: Type = get_arg(&"type", pouch) as Type
 
 	var remap_offset: float = 0.0
 	if not is_zero_approx(gradient_intensity):
 		remap_offset = 100.0 / gradient_intensity
 
 	var z_origin: int = int(pouch.area.position.z)
-	var z_range: Array = [z_origin] if (type == Type.TYPE_2D) else (_get_axis_range(Vector3i.AXIS_Z, pouch.area))
-	for x in _get_axis_range(Vector3i.AXIS_X, pouch.area):
+	var z_range: Array = [z_origin] if (type == Type.TYPE_2D) else (range(pouch.area.position.z, pouch.area.end.z))
+	for x in range(pouch.area.position.x, pouch.area.end.x):
 		if not sample_reference.has(Vector3i(x, row, z_origin)):
 			continue
 		for z in z_range:
 			var height: int = floor(sample_reference.get_xyz(x, row, z) * displacement + height_offset)
-			for y in _get_axis_range(Vector3i.AXIS_Y, pouch.area):
+			for y in range(pouch.area.position.y, pouch.area.end.y):
 				if y >= -height and type == Type.TYPE_2D:
 					result.set_xyz(
 						x, y, z,

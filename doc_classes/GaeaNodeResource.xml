@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GaeaNodeResource" inherits="Resource" api_type="extension" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Base class for [GaeaGraph] nodes.
+	</brief_description>
+	<description>
+		Nodes are the base of Gaea's generation system. A graph is a collection of nodes. Some nodes generate data from scratch, while others modify said data to produce different results. They can be connected through connection ports to produce various complex generations.
+	</description>
+	<tutorials>
+		<link title="Anatomy of a Graph">https://gaea-godot.github.io/gaea-docs/#/2.0/tutorials/anatomy-of-a-graph</link>
+	</tutorials>
+	<methods>
+		<method name="add_default_value_override">
+			<return type="void" />
+			<param index="0" name="arg_name" type="StringName" />
+			<param index="1" name="default_value" type="Variant" />
+			<description>
+				Adds or sets an override for the default value of the specified argument.
+			</description>
+		</method>
+		<method name="connection_idx_to_arg_name" qualifiers="const">
+			<return type="StringName" />
+			<param index="0" name="idx" type="int" />
+			<description>
+				Returns the corresponding argument for the specified input port index.
+			</description>
+		</method>
+		<method name="connection_idx_to_output_name" qualifiers="const">
+			<return type="StringName" />
+			<param index="0" name="idx" type="int" />
+			<description>
+				Returns the corresponding output for the specified output port index.
+			</description>
+		</method>
+		<method name="get_arg" qualifiers="const">
+			<return type="Variant" />
+			<param index="0" name="arg_name" type="StringName" />
+			<param index="1" name="pouch" type="GaeaGenerationPouch" />
+			<description>
+				Returns the value of the specified argument.
+				[b]Note:[/b] If calling this outside of [method GaeaNodeCustom._get_data], prefer to use [method get_arg_safe].
+			</description>
+		</method>
+		<method name="get_arg_safe">
+			<return type="Variant" />
+			<param index="0" name="arg_name" type="StringName" />
+			<param index="1" name="type" type="int" enum="GaeaValue.ArgType" />
+			<param index="2" name="default_value" type="Variant" default="null" />
+			<description>
+				Alternative to [method get_arg] that avoids infinite recursion. The argument's type has to be specified.
+				If [param default_value] is [code]null[/code], [method GaeaValue.get_default_value] is used.
+			</description>
+		</method>
+		<method name="get_argument_default_value" qualifiers="const">
+			<return type="Variant" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Returns the specified argument's default value.
+			</description>
+		</method>
+		<method name="get_argument_description" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Returns the specified argument's description.
+			</description>
+		</method>
+		<method name="get_argument_display_name" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Returns the specified argument's display name.
+			</description>
+		</method>
+		<method name="get_argument_hint" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Returns the specified argument's hint. Hints change the behavior or appearance of the argument's editor, for example by capping the value to a maximum number.
+			</description>
+		</method>
+		<method name="get_argument_type" qualifiers="const">
+			<return type="int" enum="GaeaValue.ArgType" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Returns the specified argument's type.
+			</description>
+		</method>
+		<method name="get_arguments_list" qualifiers="const">
+			<return type="StringName[]" />
+			<description>
+				Returns the list of arguments that this node accepts. For example, [code][&amp;"reference", &amp;"material", &amp;"range"][/code].
+			</description>
+		</method>
+		<method name="get_category" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the path to the associated entry in the graph editor's Create Node dialog. For example, [code]"Sampling/Filters"[/code].
+			</description>
+		</method>
+		<method name="get_custom_save_data" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+				Returns additional data (if there's any) to be saved alongside argument values and salt.
+			</description>
+		</method>
+		<method name="get_data">
+			<return type="Variant" />
+			<param index="0" name="output_port" type="StringName" />
+			<param index="1" name="pouch" type="GaeaGenerationPouch" />
+			<description>
+				Returns the generated data for the specified output. The [param pouch] parameter is used to determine the area and settings of the generation.
+			</description>
+		</method>
+		<method name="get_default_tree_item" qualifiers="const">
+			<return type="GaeaNodeTreeItem" />
+			<description>
+				Returns the default [GaeaNodeTreeItem] for the node, without any overridden default values and the values of [member get_title] and [member get_description].
+			</description>
+		</method>
+		<method name="get_default_value_override" qualifiers="const">
+			<return type="Variant" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Returns the overridden default value for the specified argument, or [code]null[/code] if there isn't one.
+			</description>
+		</method>
+		<method name="get_description" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the node's description.
+			</description>
+		</method>
+		<method name="get_extra_documentation" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="section" type="int" enum="GaeaNodeResource.DocumentationSection" />
+			<description>
+				Returns extra documentation for the specified section.
+			</description>
+		</method>
+		<method name="get_output_port_description" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="output_name" type="StringName" />
+			<description>
+				Returns the specified output's description.
+			</description>
+		</method>
+		<method name="get_output_port_display_name" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="output_name" type="StringName" />
+			<description>
+				Returns the specified output's display name.
+			</description>
+		</method>
+		<method name="get_output_port_type" qualifiers="const">
+			<return type="int" enum="GaeaValue.ArgType" />
+			<param index="0" name="output_name" type="StringName" />
+			<description>
+				Returns the specified output's type.
+			</description>
+		</method>
+		<method name="get_output_ports_list" qualifiers="const">
+			<return type="StringName[]" />
+			<description>
+				Returns the list of ports this node outputs. For example, [code][&amp;"result"][/code].
+			</description>
+		</method>
+		<method name="get_overridden_output_port_idx" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="output_name" type="StringName" />
+			<description>
+				If this returns a value higher than 0, the port for the specified output will be added in that slot index instead of below the arguments. For example, it is used by [GaeaNodeConstant] to have the argument editor and output port at the same height.
+			</description>
+		</method>
+		<method name="get_required_arguments" qualifiers="const">
+			<return type="StringName[]" />
+			<description>
+				Returns the list of arguments required for the node to work properly.
+			</description>
+		</method>
+		<method name="get_scene" qualifiers="const">
+			<return type="PackedScene" />
+			<description>
+				Returns the corresponding editor scene for the node.
+			</description>
+		</method>
+		<method name="get_scene_script" qualifiers="const">
+			<return type="GDScript" />
+			<description>
+				Returns the corresponding script for the scene in [method get_scene], or [code]null[/code] if the scene's default script is to be used.
+			</description>
+		</method>
+		<method name="get_seed" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="pouch" type="GaeaGenerationPouch" />
+			<description>
+				Returns the node's seed for randomization.
+			</description>
+		</method>
+		<method name="get_title" qualifiers="const">
+			<return type="String" />
+			<description>
+				Returns the node's title in the graph editor.
+			</description>
+		</method>
+		<method name="get_title_color" qualifiers="const">
+			<return type="Color" />
+			<description>
+				Returns the color of the node's header in the graph editor.
+			</description>
+		</method>
+		<method name="get_tree_items" qualifiers="const">
+			<return type="GaeaNodeTreeItem[]" />
+			<description>
+				Returns a list of entries to be added to the Create Node dialog in the editor. This means that some nodes can add multiple entries to the tree with different default values and names. See [GaeaNodeTreeItem] for more.
+			</description>
+		</method>
+		<method name="get_type" qualifiers="const">
+			<return type="int" enum="GaeaValue.ArgType" />
+			<description>
+				Returns the node's type.
+			</description>
+		</method>
+		<method name="has_argument_editor" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Returns [code]true[/code] if the specified argument has an editor (often an input box). Returns [code]false[/code] if the argument can only be passed through input ports.
+			</description>
+		</method>
+		<method name="has_documentation_button" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the node displays a button to open class documentation.
+			</description>
+		</method>
+		<method name="has_input_slot" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Returns [code]true[/code] if the specified argument has an input port.
+			</description>
+		</method>
+		<method name="has_inputs_connected" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="inputs" type="StringName[]" />
+			<description>
+				Returns [code]true[/code] if all the arguments in [param inputs] are connected via their input ports.
+			</description>
+		</method>
+		<method name="is_available" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] if the node is visible in the Create Node dialog.
+			</description>
+		</method>
+		<method name="is_valid_node_resource" qualifiers="static">
+			<return type="bool" />
+			<param index="0" name="path" type="String" />
+			<description>
+				Returns [code]true[/code] if the resource in [param path] is a valid [GaeaNodeResource].
+			</description>
+		</method>
+		<method name="load_save_data">
+			<return type="void" />
+			<param index="0" name="data" type="Dictionary" />
+			<description>
+				Loads [param data].
+			</description>
+		</method>
+		<method name="notify_added_to_graph">
+			<return type="void" />
+			<description>
+				Emits [signal added_to_graph].
+			</description>
+		</method>
+		<method name="notify_argument_hint_changed">
+			<return type="void" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Emits [signal argument_hint_changed]. In the graph editor, this changes the behavior/appearance of the specified argument. See [method get_argument_hint]..
+			</description>
+		</method>
+		<method name="notify_arguments_list_changed">
+			<return type="void" />
+			<description>
+				Emits [signal arguments_list_changed]. In the graph editor, this rebuilds the node with the new arguments.
+			</description>
+		</method>
+		<method name="notify_removed_from_graph">
+			<return type="void" />
+			<description>
+				Emits [signal removed_from_graph].
+			</description>
+		</method>
+		<method name="output_name_to_connection_idx" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="output_name" type="StringName" />
+			<description>
+				Returns the specified output's slot index.
+			</description>
+		</method>
+		<method name="register_connection">
+			<return type="void" />
+			<param index="0" name="from_node" type="int" />
+			<param index="1" name="from_port" type="int" />
+			<param index="2" name="to_port" type="int" />
+			<description>
+				Appends a connection from another node to this node to [member connections].
+			</description>
+		</method>
+		<method name="remove_default_value_override">
+			<return type="void" />
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Removes the overridden default value for the specified argument.
+			</description>
+		</method>
+		<method name="set_argument_value">
+			<return type="void" />
+			<param index="0" name="arg_name" type="StringName" />
+			<param index="1" name="value" type="Variant" />
+			<description>
+				Sets the value for the specified argument.
+			</description>
+		</method>
+		<method name="traverse">
+			<return type="Dictionary" />
+			<param index="0" name="output_port" type="StringName" />
+			<param index="1" name="pouch" type="GaeaGenerationPouch" />
+			<description>
+				Traverses the graph using this node's connections, and returns the result for the specified output.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="connections" type="Dictionary[]" setter="set_connections" getter="get_connections">
+			List of all connection to this node (left side). Doesn't include connections [i]from[/i] this node.
+			[codeblock]
+			{
+				from_node: int, # Index of the node in [member GaeaGraph.resources]
+				from_port: int, # Index of the port of the node
+				to_node: int,   # Index of the node in [member GaeaGraph.resources]
+				to_port: int,   # Index of the port of the node
+			}
+			[/codeblock]
+		</member>
+		<member name="graph" type="Resource" setter="set_graph" getter="get_graph">
+			The [GaeaGraph] that holds this node.
+		</member>
+		<member name="id" type="int" setter="set_id" getter="get_id">
+			The id that refers to this node in the [member graph].
+		</member>
+		<member name="salt" type="int" setter="set_salt" getter="get_salt">
+			Value added to the generation's seed to prevent duplicates of the same node from generating the same random value.
+		</member>
+	</members>
+	<signals>
+		<signal name="added_to_graph">
+			<description>
+				Emitted when the node is added to a [GaeaGraph].
+			</description>
+		</signal>
+		<signal name="argument_hint_changed">
+			<param index="0" name="arg_name" type="StringName" />
+			<description>
+				Emitted when there's a change to an argument's hint. [param arg_name] is the key of the argument that was changed. See [method get_argument_hint].
+			</description>
+		</signal>
+		<signal name="argument_value_changed">
+			<param index="0" name="arg_name" type="StringName" />
+			<param index="1" name="new_value" type="Variant" />
+			<description>
+				Emitted when an argument's value changes.
+			</description>
+		</signal>
+		<signal name="arguments_list_changed">
+			<description>
+				Emitted when the list of arguments changes. In the graph editor, this rebuilds the node.
+			</description>
+		</signal>
+		<signal name="removed_from_graph">
+			<description>
+				Emitted when the node is removed from a [GaeaGraph].
+			</description>
+		</signal>
+		<signal name="traversed">
+			<param index="0" name="port" type="StringName" />
+			<param index="1" name="data" type="Variant" />
+			<param index="2" name="pouch" type="GaeaGenerationPouch" />
+			<description>
+				Emitted when [method traverse] is called.
+			</description>
+		</signal>
+	</signals>
+	<constants>
+		<constant name="SECTION_TITLE" value="0" enum="DocumentationSection">
+		</constant>
+		<constant name="SECTION_DESCRIPTION" value="1" enum="DocumentationSection">
+		</constant>
+		<constant name="SECTION_ARGUMENTS" value="2" enum="DocumentationSection">
+		</constant>
+		<constant name="SECTION_OUTPUTS" value="3" enum="DocumentationSection">
+		</constant>
+	</constants>
+</class>

@@ -8,6 +8,10 @@ func _get_variant_type() -> int:
 	return TYPE_BOOL
 
 
+func _get_category() -> String:
+	return "Conditional/Variables"
+
+
 func _get_title() -> String:
 	return "BoolParameter"
 

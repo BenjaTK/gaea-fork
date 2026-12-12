@@ -4,6 +4,10 @@ extends GaeaNodeParameter
 ## [GaeaMaterial] parameter editable in the inspector.
 
 
+func _get_category() -> String:
+	return "Resources/Variables"
+
+
 func _get_variant_type() -> int:
 	return TYPE_OBJECT
 

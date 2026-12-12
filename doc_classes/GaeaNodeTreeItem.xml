@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GaeaNodeTreeItem" inherits="RefCounted" api_type="extension" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		An entry in the Create Node dialog in the Gaea graph editor.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_default_value_override">
+			<return type="void" />
+			<param index="0" name="arg_name" type="StringName" />
+			<param index="1" name="value" type="Variant" />
+			<description>
+				Adds or sets an override for the default value of the specified argument.
+			</description>
+		</method>
+		<method name="create" qualifiers="static">
+			<return type="GaeaNodeTreeItem" />
+			<param index="0" name="title" type="String" />
+			<param index="1" name="class_name" type="StringName" />
+			<param index="2" name="icon" type="Texture2D" />
+			<description>
+				Create an entry with the specified title, class name and icon.
+			</description>
+		</method>
+		<method name="remove_default_value_override">
+			<return type="void" />
+			<param index="0" name="arg_name" type="StringName" />
+			<param index="1" name="_unnamed_arg1" type="Variant" />
+			<description>
+				Removes the overridden default value for the specified argument.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="class_name" type="StringName" setter="set_class_name" getter="get_class_name" default="&amp;&quot;&quot;">
+			If the node is built-in, this is it's class name. If the node is GDScript (via [GaeaNodeCustom]), this is it's script's uid.
+		</member>
+		<member name="default_value_overrides" type="Dictionary" setter="" getter="get_default_value_overrides" default="{}">
+			List of overridden default values that will be applied to the node when added to the graph.
+		</member>
+		<member name="description" type="String" setter="set_description" getter="get_description" default="&quot;&quot;">
+			The description shown when the entry is selected in the Create Node dialog.
+		</member>
+		<member name="icon" type="Texture2D" setter="set_icon" getter="get_icon">
+			The icon shown next to the entry in the Create Node dialog.
+		</member>
+		<member name="input_types" type="int[]" setter="set_input_types" getter="get_input_types" default="[]">
+			A list of the node's input types to be used when filtering the Create Node dialog.
+		</member>
+		<member name="output_types" type="int[]" setter="set_output_types" getter="get_output_types" default="[]">
+			A list of the node's output types to be used when filtering the Create Node dialog.
+		</member>
+		<member name="title" type="String" setter="set_title" getter="get_title" default="&quot;&quot;">
+			The title shown for entry in the Create Node dialog.
+		</member>
+	</members>
+</class>

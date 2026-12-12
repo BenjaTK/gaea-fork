@@ -1,7 +1,7 @@
 @tool
 @abstract
 class_name GaeaNodeNumOp
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Base class for operations between 2 numbers.
 
 enum Operation {
@@ -74,8 +74,15 @@ static var _number_operation_definitions: Dictionary[Operation, Definition] = {
 }
 
 
+func _init() -> void:
+	argument_value_changed.connect(_on_argument_value_changed)
+
+
 func _get_description() -> String:
-	match _get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM):
+	return _get_description_for_operation(get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM))
+
+func _get_description_for_operation(operation: Operation) -> String:
+	match operation:
 		Operation.POWER:
 			return "Returns the value of [param base] raised to the power of [param exp]."
 		Operation.MAX:
@@ -104,20 +111,21 @@ otherwise returns an interpolated value between [code]0[/code] and [code]1[/code
 			return "Returns [code]0[/code] if [param a] < [param edge], otherwise [code]1[/code]."
 		Operation.WRAP:
 			return "Wraps [param a] between [param min] and [param max]."
-	return super()
+	return ""
 
 
-func _get_tree_items() -> Array[GaeaNodeResource]:
-	var items: Array[GaeaNodeResource]
-	items.append_array(super())
+func _get_tree_items() -> Array[GaeaNodeTreeItem]:
+	var items: Array[GaeaNodeTreeItem]
+	items.append(get_default_tree_item())
 	var operation_definitions: Dictionary[Operation, Definition] = _get_operation_definitions()
 	for operation in operation_definitions.keys():
-		var item: GaeaNodeResource = get_script().new()
+		var item: GaeaNodeTreeItem = get_default_tree_item()
 		var operation_name: String = Operation.find_key(operation).to_pascal_case()
 		var output_name := operation_definitions[operation].output
 		var tree_name := "%s (%s)" % [operation_name, output_name]
-		item.set_tree_name_override(tree_name)
-		item.set_default_argument_value_override(&"operation", operation)
+		item.set_description(_get_description_for_operation(operation))
+		item.set_title(tree_name)
+		item.add_default_value_override(&"operation", operation)
 		items.append(item)
 
 	return items
@@ -125,13 +133,13 @@ func _get_tree_items() -> Array[GaeaNodeResource]:
 
 func _get_arguments_list() -> Array[StringName]:
 	var array: Array[StringName] = [&"operation"]
-	array.append_array(_get_operation_definitions().get(_get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)).args)
+	array.append_array(_get_operation_definitions().get(get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)).args)
 	return array
 
 
 func _get_argument_display_name(arg_name: StringName) -> String:
 	if arg_name == &"operation":
-		return super(arg_name)
+		return arg_name.capitalize()
 	return arg_name
 
 
@@ -148,13 +156,13 @@ func _get_argument_hint(arg_name: StringName) -> Dictionary[String, Variant]:
 		for operation in _get_operation_definitions().keys():
 			options.set(Operation.find_key(operation), operation)
 		return {"options": options}
-	return super(arg_name)
+	return {}
 
 
 
 func _on_argument_value_changed(arg_name: StringName, _new_value: Variant) -> void:
 	if arg_name != &"operation": return
-	notify_argument_list_changed()
+	notify_arguments_list_changed()
 
 
 func _get_output_ports_list() -> Array[StringName]:
@@ -162,14 +170,14 @@ func _get_output_ports_list() -> Array[StringName]:
 
 
 func _get_output_port_display_name(_output_name: StringName) -> String:
-	return _get_operation_definitions()[_get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)].output
+	return _get_operation_definitions()[get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)].output
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> Variant:
-	var operation: Operation = _get_arg(&"operation", pouch) as Operation
+	var operation: Operation = get_arg(&"operation", pouch) as Operation
 	var args: Array
 	for arg_name: StringName in _get_operation_definitions()[operation].args:
-		args.append(_get_arg(arg_name, pouch))
+		args.append(get_arg(arg_name, pouch))
 	return _get_new_value(operation, args)
 
 

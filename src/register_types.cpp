@@ -1,5 +1,7 @@
 #include "register_types.h"
 
+#include "resources/gaea_nodes/node.h"
+#include "resources/generation_pouch.h"
 #include "resources/generation_settings.h"
 #include "resources/grid.h"
 #include "resources/layer.h"
@@ -42,6 +44,12 @@ void initialize_gdextension_types(ModuleInitializationLevel p_level) {
     GDREGISTER_VIRTUAL_CLASS(GaeaPriority)
     GDREGISTER_CLASS(GaeaBasicPriority)
     GDREGISTER_CLASS(GaeaGenerationPriority)
+
+    GDREGISTER_CLASS(GaeaNodeTreeItem)
+
+    GDREGISTER_CLASS(GaeaGenerationPouch)
+    GDREGISTER_ABSTRACT_CLASS(GaeaNodeResource)
+    GDREGISTER_VIRTUAL_CLASS(GaeaNodeCustom)
 }
 
 void uninitialize_gdextension_types(ModuleInitializationLevel p_level) {

@@ -8,6 +8,10 @@ func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 	return GaeaValue.ARG_TYPE_VECTOR2
 
 
+func _get_category() -> String:
+	return "Vector/Variables"
+
+
 func _get_title() -> String:
 	return "Vector2Constant"
 

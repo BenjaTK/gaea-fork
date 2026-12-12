@@ -1,11 +1,15 @@
 @tool
 class_name GaeaNodeRandomScatter
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Randomly places [param amount] [param material]s in the cells of [param reference].
 
 
 func _get_title() -> String:
 	return "RandomScatter"
+
+
+func _get_category() -> String:
+	return "Map/Placing"
 
 
 func _get_description() -> String:
@@ -40,24 +44,26 @@ func _get_required_arguments() -> Array[StringName]:
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaMap:
-	var reference_sample: GaeaSample = _get_arg(&"reference", pouch)
-	var material: GaeaMaterial = _get_arg(&"material", pouch)
+	var reference_sample: GaeaSample = get_arg(&"reference", pouch)
+	var material: GaeaMaterial = get_arg(&"material", pouch)
 
 	var result: GaeaMap = GaeaMap.new()
 	var cells_to_place_on: Array = reference_sample.get_cells()
 	cells_to_place_on.shuffle()
-	cells_to_place_on.resize(mini(_get_arg(&"amount", pouch), cells_to_place_on.size()))
+	cells_to_place_on.resize(mini(get_arg(&"amount", pouch), cells_to_place_on.size()))
 
-	var rng: RandomNumberGenerator = _get_rng(pouch)
+	var rng: RandomNumberGenerator = pouch.get_rng(self)
 
 	material = material.prepare_sample(rng)
 	if not is_instance_valid(material):
-		material = _get_arg(&"material", pouch)
-		var error := (
-			"Recursive limit reached (%d): Invalid material provided at %s"
-			% [GaeaMaterial.RECURSIVE_LIMIT, material.resource_path]
-		)
-		_log_error(error, graph.resources.find(self))
+		material = get_arg(&"material", pouch)
+		if graph.has_node(id):
+			printerr("%s:%s in node '%s' - Recursive limit reached (%d): Invalid material provided at %s" % [
+				resource_path,
+				graph.get_node_position(id),
+				get_title(),
+				GaeaMaterial.RECURSIVE_LIMIT, material.resource_path
+			])
 		return result
 
 	for cell: Vector3i in cells_to_place_on:
@@ -67,4 +73,4 @@ func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaMap:
 
 
 func _get_seed(pouch: GaeaGenerationPouch) -> int:
-	return super(pouch) + hash(pouch.area)
+	return pouch.settings.seed + salt + hash(pouch.area)

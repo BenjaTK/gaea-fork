@@ -1,7 +1,7 @@
 @tool
 @abstract
 class_name GaeaNodeParameter
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Generic class for [b]TypeParameter[/b] nodes. See [enum GaeaValue.ArgType].
 ##
 ## Adds a variable of [member type], with [member hint] and [member hint_string], editable in the
@@ -19,12 +19,17 @@ var hint_string: String:
 	get = _get_property_hint_string
 
 
+func _init() -> void:
+	added_to_graph.connect(_on_added_to_graph)
+	removed_from_graph.connect(_on_removed_from_graph)
+
+
 func _on_added_to_graph() -> void:
 	var name := _get_available_name(graph.get_node_argument(id, &"name", _get_title()))
 	graph.set_node_argument(
 		id, &"name", name
 	)
-	arguments.set(&"name", name)
+	set_argument_value(&"name", name)
 	graph.add_parameter(name, {
 		"name": name,
 		"type": type,
@@ -102,7 +107,7 @@ func _get_output_port_description(_output_name: StringName) -> String:
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> Variant:
-	return graph.get_parameter(_get_arg(&"name", pouch))
+	return graph.get_parameter(get_arg(&"name", pouch))
 
 
 func _is_available() -> bool:

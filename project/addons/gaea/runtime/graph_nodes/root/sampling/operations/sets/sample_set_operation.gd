@@ -8,5 +8,9 @@ func _get_title() -> String:
 	return "SampleSetOp"
 
 
+func _get_category() -> String:
+	return "Sampling/Operations/Sets"
+
+
 func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 	return GaeaValue.ARG_TYPE_SAMPLE

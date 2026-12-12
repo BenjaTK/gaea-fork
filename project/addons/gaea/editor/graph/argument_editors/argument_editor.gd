@@ -17,7 +17,7 @@ var graph_node: GaeaEditorGraphNode
 ## Index of the slot in the [GaeaEditorGraphNode].
 var slot_idx: int
 ## Hint as declared in [GaeaNodeResource._get_argument_hint].
-var hint: Dictionary[String, Variant]:
+var hint: Dictionary:
 	set(value):
 		hint = value
 		_on_hint_changed()
@@ -31,7 +31,7 @@ func initialize(
 	for_type: GaeaValue.ArgType,
 	display_name: String,
 	default_value: Variant,
-	for_hint: Dictionary[String, Variant]
+	for_hint: Dictionary
 ) -> Error:
 	graph_node = for_graph_node
 	type = for_type

@@ -1,6 +1,6 @@
 @tool
 class_name GaeaNodeRulesPlacer
-extends GaeaNodeResource
+extends GaeaNodeCustom
 #gdlint:disable = max-line-length
 ## Places [param material] on every world cell that follows [param rules] based on [param reference].
 ## [img]res://addons/gaea/assets/cross.svg[/img] means sample DOESN'T have a cell there,
@@ -28,8 +28,16 @@ enum CoordinateFormat {
 }
 
 
+func _init() -> void:
+	argument_value_changed.connect(_on_argument_value_changed)
+
+
 func _get_title() -> String:
 	return "RulesPlacer"
+
+
+func _get_category() -> String:
+	return "Map/Placing"
 
 
 func _get_description() -> String:
@@ -58,8 +66,8 @@ func _get_argument_hint(arg_name: StringName) -> Dictionary[String, Variant]:
 			return {
 				&"check_mode": GaeaValue.CELL_CHECK_MODE_TRISTATE,
 				&"show_origin": true,
-				&"coordinate_format": _get_arg_safe(&"format", GaeaValue.ARG_TYPE_ENUM),
-				&"radius": arguments.get(&"radius", 2),
+				&"coordinate_format": get_arg_safe(&"format", GaeaValue.ARG_TYPE_ENUM),
+				&"radius": get_arg_safe(&"radius", GaeaValue.ARG_TYPE_INT, 2),
 			}
 		&"radius":
 			return {
@@ -73,13 +81,13 @@ func _get_argument_hint(arg_name: StringName) -> Dictionary[String, Variant]:
 					func(_id: int, key: String) -> String: return key.capitalize().trim_suffix("d") + "D"
 				)
 			}
-	return super(arg_name)
+	return {}
 
 
 func _get_argument_default_value(arg_name: StringName) -> Variant:
 	if arg_name == &"radius":
 		return 2
-	return super(arg_name)
+	return GaeaValue.get_default_value(get_argument_type(arg_name))
 
 
 func _has_input_slot(arg_name: StringName) -> bool:
@@ -104,30 +112,33 @@ func _get_required_arguments() -> Array[StringName]:
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaMap:
-	var reference_sample: GaeaSample = _get_arg(&"reference", pouch)
-	var material: GaeaMaterial = _get_arg(&"material", pouch)
+	var reference_sample: GaeaSample = get_arg(&"reference", pouch)
+	var material: GaeaMaterial = get_arg(&"material", pouch)
 	var result: GaeaMap = GaeaMap.new()
 
-	var rules: Dictionary = _get_arg(&"rules", pouch)
+	var rules: Dictionary = get_arg(&"rules", pouch)
 
-	var rng: RandomNumberGenerator = _get_rng(pouch)
+	var rng: RandomNumberGenerator = pouch.get_rng(self)
 
 	material = material.prepare_sample(rng)
 	if not is_instance_valid(material):
-		material = _get_arg(&"material", pouch)
-		_log_error(
-			"Recursive limit reached (%d): Invalid material provided at %s" % [GaeaMaterial.RECURSIVE_LIMIT, material.resource_path],
-			id
-		)
+		material = get_arg(&"material", pouch)
+		if graph.has_node(id):
+			printerr("%s:%s in node '%s' - Recursive limit reached (%d): Invalid material provided at %s" % [
+				resource_path,
+				graph.get_node_position(id),
+				get_title(),
+				GaeaMaterial.RECURSIVE_LIMIT, material.resource_path
+			])
 		return result
 
-	for x in _get_axis_range(Vector3i.AXIS_X, pouch.area):
-		for y in _get_axis_range(Vector3i.AXIS_Y, pouch.area):
-			for z in _get_axis_range(Vector3i.AXIS_Z, pouch.area):
+	for x in range(pouch.area.position.x, pouch.area.end.x):
+		for y in range(pouch.area.position.y, pouch.area.end.y):
+			for z in range(pouch.area.position.z, pouch.area.end.z):
 				var place: bool = true
 				var cell: Vector3i = Vector3i(x, y, z)
 				for offset: Vector3i in rules:
-					if _is_point_outside_area(pouch.area, cell + offset):
+					if !pouch.area.has_point(cell + offset):
 						place = false
 						break
 

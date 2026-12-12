@@ -4,6 +4,10 @@ extends GaeaNodeConstant
 ## Range constant.
 
 
+func _get_category() -> String:
+	return "Range/Variables"
+
+
 func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 	return GaeaValue.ARG_TYPE_RANGE
 

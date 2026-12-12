@@ -55,7 +55,7 @@ func _on_generate_button_pressed() -> void:
 
 	for offset in chunk_offsets:
 		var area = AABB(offset, graph.preview_chunk_size)
-		var pouch: GaeaGenerationPouch = GaeaGenerationPouch.new(settings, area)
+		var pouch: GaeaGenerationPouch = GaeaGenerationPouch.create(settings, area)
 		var task: GaeaGenerationTask = GaeaGenerationTask.new(
 			"Execute on %s" % area,
 			graph,

@@ -53,8 +53,8 @@ func _populate_from_dictionary(dictionary: Dictionary, parent_item: TreeItem) ->
 		else:
 			var value: Variant = dictionary.get(key)
 			tree_item.set_metadata(0, value)
-			if value is GaeaNodeResource:
-				tree_item.set_text(0, value.get_tree_name())
+			if value is GaeaNodeTreeItem:
+				tree_item.set_text(0, value.get_title())
 				tree_item.set_icon(0, value.get_icon())
 				tree_item.set_icon_max_width(0, 16)
 
@@ -98,7 +98,7 @@ func _populate_dict_with_files(folder_path: String, dict: Dictionary) -> Diction
 						var sub_idx: int = 0
 						for item in resource.get_tree_items():
 							sub_idx += 1
-							dict.get_or_add(item.get_tree_name() + str(idx) + str(sub_idx), item)
+							dict.get_or_add(item.get_title() + str(idx) + str(sub_idx), item)
 		file_name = dir.get_next()
 
 	dict.sort()
@@ -109,8 +109,11 @@ func _on_item_activated() -> void:
 	var item: TreeItem = get_selected()
 	if not is_instance_valid(item):
 		return
-	if item.get_metadata(0) is GaeaNodeResource:
-		node_selected_for_creation.emit(item.get_metadata(0))
+	if item.get_metadata(0) is GaeaNodeTreeItem:
+		var tree_item: GaeaNodeTreeItem = item.get_metadata(0)
+		var resource: GaeaNodeResource = load(tree_item.class_name).new()
+		resource.default_value_overrides = tree_item.default_value_overrides
+		node_selected_for_creation.emit(resource)
 	elif item.get_metadata(0) is StringName:
 		special_node_selected_for_creation.emit(item.get_metadata(0))
 

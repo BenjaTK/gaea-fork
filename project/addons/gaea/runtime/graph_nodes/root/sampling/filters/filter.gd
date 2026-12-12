@@ -1,8 +1,12 @@
 @tool
 @abstract
 class_name GaeaNodeFilter
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Abstract class used for filter nodes.
+
+
+func _get_category() -> String:
+	return "Sampling/Filters"
 
 
 func _get_arguments_list() -> Array[StringName]:
@@ -18,7 +22,7 @@ func _get_argument_type(arg_name: StringName) -> GaeaValue.ArgType:
 func _get_argument_display_name(arg_name: StringName) -> String:
 	if arg_name == &"input_grid":
 		return "Sample" if get_type() == GaeaValue.ARG_TYPE_SAMPLE else "Map"
-	return super(arg_name)
+	return arg_name.capitalize()
 
 
 func _get_argument_description(_arg_name: StringName) -> String:
@@ -36,7 +40,7 @@ func _get_output_ports_list() -> Array[StringName]:
 func _get_output_port_display_name(output_name: StringName) -> String:
 	if output_name == &"filtered_grid":
 		return "Filtered " + _get_argument_display_name(&"input_grid")
-	return super(output_name)
+	return output_name.capitalize()
 
 
 func _get_output_port_description(_output_name: StringName) -> String:
@@ -44,13 +48,13 @@ func _get_output_port_description(_output_name: StringName) -> String:
 
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaGrid:
-	var input_sample: GaeaGrid = _get_arg(&"input_grid", pouch)
+	var input_sample: GaeaGrid = get_arg(&"input_grid", pouch)
 	var new_data: GaeaGrid = GaeaValue.get_default_value(_get_output_port_type(_output_port))
 	var args: Dictionary[StringName, Variant]
 	for arg in get_arguments_list():
 		if arg == &"input_grid":
 			continue
-		args.set(arg, _get_arg(arg, pouch))
+		args.set(arg, get_arg(arg, pouch))
 
 	for cell: Vector3i in input_sample.get_cells():
 		if _passes_filter(input_sample, cell, args, pouch):

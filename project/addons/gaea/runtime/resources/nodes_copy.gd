@@ -70,7 +70,7 @@ func get_node_resource(id: int) -> GaeaNodeResource:
 ## Instantiate a fresh node resource from the node's script UID.
 func instantiate_node_resource(id: int) -> GaeaNodeResource:
 	var uid: String = get_node_data(id).get(&"uid")
-	if uid == null or not GaeaNodeResource.is_valid_node_resource(uid).is_empty():
+	if uid == null or not GaeaNodeResource.is_valid_node_resource(uid):
 		push_error("Can't load resource script with UID '%s'" % uid)
 		return GaeaNodeInvalidScript.new()
 	return load(uid).new()
@@ -139,7 +139,7 @@ static func deserialize(serialized: String) -> Variant:
 			GaeaGraph.NodeType.NODE:
 				var uid: String = data.get(&"uid")
 				var resource: GaeaNodeResource
-				if GaeaNodeResource.is_valid_node_resource(uid).is_empty():
+				if GaeaNodeResource.is_valid_node_resource(uid):
 					resource = load(uid).new()
 				else:
 					resource = GaeaNodeInvalidScript.new()

@@ -4,6 +4,10 @@ extends GaeaNodeRandomFilter
 ## Map version of [GaeaNodeRandomFilter].
 
 
+func _get_category() -> String:
+	return "Map/Filters"
+
+
 func _get_description() -> String:
 	return super().replace("sample", "map")
 

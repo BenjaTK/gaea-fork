@@ -23,7 +23,7 @@ func _on_added() -> void:
 		return
 
 	resource.set_meta(&"_gaea_graph_node", self)
-	resource.argument_list_changed.connect(on_type_changed)
+	resource.arguments_list_changed.connect(on_type_changed)
 
 	var titlebar_hbox = get_titlebar_hbox()
 	var titlebar_label = titlebar_hbox.get_child(0)

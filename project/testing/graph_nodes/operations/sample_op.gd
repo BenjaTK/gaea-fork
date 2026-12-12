@@ -6,7 +6,7 @@ func before():
 
 
 func _assert_operation_result(args: Array[Variant], expected: float) -> void:
-	var pouch: GaeaGenerationPouch = GaeaGenerationPouch.new(GaeaGenerationSettings.new(), AABB())
+	var pouch: GaeaGenerationPouch = GaeaGenerationPouch.create(GaeaGenerationSettings.new(), AABB())
 	var graph: GaeaGraph = GaeaGraph.new()
 	graph.ensure_initialized()
 	graph.add_node(node, Vector2i.ZERO)
@@ -26,7 +26,7 @@ func _assert_operation_result(args: Array[Variant], expected: float) -> void:
 	var grid: GaeaSample = node._get_data(&"result", pouch)
 	assert_bool(grid.is_empty())\
 		.override_failure_message("[b]GaeaNodeSampleOp[/b] returned an empty grid with operation [b]%s[/b]."
-			% GaeaNodeSampleOp.Operation.keys()[node._get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)])\
+			% GaeaNodeSampleOp.Operation.keys()[node.get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)])\
 		.is_false()
 
 	for cell in grid.get_cells():
@@ -40,4 +40,4 @@ func _assert_operation_result(args: Array[Variant], expected: float) -> void:
 
 
 func _get_failure_message() -> String:
-	return "[b]GaeaNodeSampleOp[/b] returned an unexpected value with operation [b]%s[/b]." % GaeaNodeSampleOp.Operation.keys()[node._get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)]
+	return "[b]GaeaNodeSampleOp[/b] returned an unexpected value with operation [b]%s[/b]." % GaeaNodeSampleOp.Operation.keys()[node.get_arg_safe(&"operation", GaeaValue.ARG_TYPE_ENUM)]

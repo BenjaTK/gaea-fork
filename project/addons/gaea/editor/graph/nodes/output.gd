@@ -24,7 +24,7 @@ func _on_added() -> void:
 
 func update_slots() -> void:
 	var layer_count: int = graph_edit.graph.layers.size()
-	resource.notify_argument_list_changed()
+	resource.notify_arguments_list_changed()
 	for idx in layer_count:
 		_connect_layer_resource_signal(idx)
 
@@ -36,7 +36,7 @@ func _connect_layer_resource_signal(idx: int):
 	if not layer or not is_instance_valid(layer):
 		return
 
-	if layer.changed.is_connected(resource.notify_argument_list_changed):
+	if layer.changed.is_connected(resource.notify_arguments_list_changed):
 		return
 
-	layer.changed.connect(resource.notify_argument_list_changed)
+	layer.changed.connect(resource.notify_arguments_list_changed)

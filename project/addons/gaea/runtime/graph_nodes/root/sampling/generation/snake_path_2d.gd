@@ -1,6 +1,6 @@
 @tool
 class_name GaeaNodeSnakePath2D
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Generates a path that goes from the top of the world to the bottom,
 ## with each cell consisting of flags that indicate their exits (up, down, left, right).
 ##
@@ -22,6 +22,10 @@ func _get_title() -> String:
 func _get_description() -> String:
 	return """Generates a path that goes from the top of the world to the bottom, \
 with each cell consisting of flags that indicate their exits (up, down, left, right)."""
+
+
+func _get_category() -> String:
+	return "Sampling/Generation"
 
 
 func _get_arguments_list() -> Array[StringName]:
@@ -59,14 +63,14 @@ func _get_argument_default_value(arg_name: StringName) -> Variant:
 			return 4
 		&"up":
 			return 8
-	return super(arg_name)
+	return GaeaValue.get_default_value(get_argument_type(arg_name))
 
 
 func _get_argument_hint(arg_name: StringName) -> Dictionary[String, Variant]:
 	if arg_name.ends_with(&"weight"):
 		return {"min": 0}
 
-	return super(arg_name)
+	return {}
 
 
 func _get_output_ports_list() -> Array[StringName]:
@@ -79,14 +83,14 @@ func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 
 func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaSample:
 	var direction_weights: Dictionary[Vector2i, float] = {
-		Vector2i.LEFT: _get_arg(&"move_left_weight", pouch),
-		Vector2i.RIGHT: _get_arg(&"move_right_weight", pouch),
-		Vector2i.DOWN: _get_arg(&"move_down_weight", pouch),
+		Vector2i.LEFT: get_arg(&"move_left_weight", pouch),
+		Vector2i.RIGHT: get_arg(&"move_right_weight", pouch),
+		Vector2i.DOWN: get_arg(&"move_down_weight", pouch),
 	}
-	var left_flag: int = _get_arg(&"left", pouch)
-	var right_flag: int = _get_arg(&"right", pouch)
-	var down_flag: int = _get_arg(&"down", pouch)
-	var up_flag: int = _get_arg(&"up", pouch)
+	var left_flag: int = get_arg(&"left", pouch)
+	var right_flag: int = get_arg(&"right", pouch)
+	var down_flag: int = get_arg(&"down", pouch)
+	var up_flag: int = get_arg(&"up", pouch)
 	var direction_to_flags: Dictionary = {
 		Vector2i.LEFT: left_flag,
 		Vector2i.RIGHT: right_flag,
@@ -94,7 +98,7 @@ func _get_data(_output_port: StringName, pouch: GaeaGenerationPouch) -> GaeaSamp
 		Vector2i.UP: up_flag
 	}
 
-	var rng: RandomNumberGenerator = _get_rng(pouch)
+	var rng: RandomNumberGenerator = pouch.get_rng(self)
 
 	var path: Dictionary
 	var result: GaeaSample = GaeaSample.new()

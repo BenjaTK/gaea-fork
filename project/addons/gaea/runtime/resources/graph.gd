@@ -224,11 +224,10 @@ func _initialize_resource(resource_id: int, all_connections: Array[Dictionary]) 
 		return
 	var resource: GaeaNodeResource = null
 	var base_uid: String = get_node_data(resource_id).get(&"uid", "")
-	var is_uid_valid = GaeaNodeResource.is_valid_node_resource(base_uid)
-	if is_uid_valid.is_empty():
+	if GaeaNodeResource.is_valid_node_resource(base_uid):
 		resource = load(base_uid).new()
 	else:
-		push_error("Could not load the node id '%d' of graph '%s' because: %s" % [resource_id, resource_path, is_uid_valid])
+		push_error("Could not load the node id '%d' of graph '%s'" % [resource_id, resource_path])
 
 	# In case the resource was not able to be loaded we load a dummy resource
 	if not is_instance_valid(resource):
@@ -353,6 +352,8 @@ static func print_log(log_category: GaeaGraph.Log, text: String) -> void:
 
 ## Helper method to display debug text if enabled.
 func log(log_category: GaeaGraph.Log, text: String) -> void:
+	text = text.strip_edges()
+	text = text if text.is_empty() else text + " "
 	if is_log_enabled(log_category):
 		print_log(log_category, text)
 
@@ -383,8 +384,8 @@ func add_node(node: GaeaNodeResource, position: Vector2, id: int = get_next_avai
 		&"uid": ResourceUID.id_to_text(
 					ResourceLoader.get_resource_uid(node.get_script().get_path())
 				)
-	}.merged(node.get_custom_saved_data()))
-	node.on_added_to_graph.call_deferred()
+	}.merged(node.get_custom_save_data()))
+	node.notify_added_to_graph.call_deferred()
 	emit_changed.call_deferred()
 	node_added.emit(id)
 	return id
@@ -433,7 +434,7 @@ func remove_node(id: int) -> void:
 
 	var node: GaeaNodeResource = get_node(id)
 	if is_instance_valid(node):
-		node.on_removed_from_graph()
+		node.notify_removed_from_graph()
 		node.graph = null
 
 	_node_data.erase(id)
@@ -670,13 +671,13 @@ func connect_nodes(from_id: int, from_port: int, to_id: int, to_port: int) -> Er
 		return ERR_ALREADY_EXISTS
 
 	var from_node: GaeaNodeResource = get_node(from_id)
-	var output: StringName = from_node.connection_idx_to_output(from_port)
+	var output: StringName = from_node.connection_idx_to_output_name(from_port)
 	if output.is_empty():
 		return ERR_CANT_CONNECT
 	var from_type: GaeaValue.ArgType = from_node.get_output_port_type(output)
 
 	var to_node: GaeaNodeResource = get_node(to_id)
-	var argument: StringName = to_node.connection_idx_to_argument(to_port)
+	var argument: StringName = to_node.connection_idx_to_arg_name(to_port)
 	if argument.is_empty():
 		return ERR_CANT_CONNECT
 	var to_type: GaeaValue.ArgType = to_node.get_argument_type(argument)
@@ -684,12 +685,7 @@ func connect_nodes(from_id: int, from_port: int, to_id: int, to_port: int) -> Er
 	if not GaeaValue.is_valid_connection(from_type, to_type):
 		return ERR_CANT_CONNECT
 
-	to_node.connections.append({
-		"from_node": from_id,
-		"from_port": from_port,
-		"to_node": to_id,
-		"to_port": to_port
-	})
+	to_node.register_connection(from_id, from_port, to_port)
 	_connections.append(&"%s-%s-%s-%s" % [from_id, from_port, to_id, to_port])
 	emit_changed()
 	return OK

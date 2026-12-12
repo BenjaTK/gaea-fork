@@ -1,6 +1,6 @@
 @tool
 class_name GaeaNodeMatrixSampler
-extends GaeaNodeResource
+extends GaeaNodeCustom
 ## Sampling using 2 data grids and one matrix as reference. Mostly used to generate biome with a Whittaker Diagram.
 
 
@@ -11,6 +11,9 @@ func _get_title() -> String:
 func _get_description() -> String:
 	return "Sampling using 2 data grids and one matrix as reference. Mostly used to generate biome with a Whittaker Diagram."
 
+
+func _get_category() -> String:
+	return "Sampling/Samplers"
 
 
 func _get_enums_count() -> int:
@@ -35,13 +38,13 @@ func _get_output_port_type(_output_name: StringName) -> GaeaValue.ArgType:
 
 func _get_data(output_port: StringName, pouch: GaeaGenerationPouch) -> Variant:
 	assert(output_port == &"result", "Invalid output_port")
-	var data_x: GaeaSample = _get_arg(&"x", pouch)
-	var data_y: GaeaSample = _get_arg(&"y", pouch)
-	var matrix: GaeaSample = _get_arg(&"matrix", pouch)
+	var data_x: GaeaSample = get_arg(&"x", pouch)
+	var data_y: GaeaSample = get_arg(&"y", pouch)
+	var matrix: GaeaSample = get_arg(&"matrix", pouch)
 	var result: GaeaSample = GaeaSample.new()
-	for x in _get_axis_range(Vector3i.AXIS_X, pouch.area):
-		for y in _get_axis_range(Vector3i.AXIS_Y, pouch.area):
-			for z in _get_axis_range(Vector3i.AXIS_Z, pouch.area):
+	for x in range(pouch.area.position.x, pouch.area.end.x):
+		for y in range(pouch.area.position.y, pouch.area.end.y):
+			for z in range(pouch.area.position.z, pouch.area.end.z):
 				var x_position = roundi(lerpf(matrix.position.x, matrix.end.x, data_x.get_xyz(x, y, z)))
 				if is_nan(x_position):
 					continue

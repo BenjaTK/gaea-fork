@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="GaeaGenerationPouch" inherits="Resource" api_type="extension" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Data container for a generation's [member area], [member settings], cache and nodes' [RandomNumberGenerator]s.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="cancel">
+			<return type="void" />
+			<description>
+				Sets [member cancelled] to [code]true[/code].
+			</description>
+		</method>
+		<method name="clear_all_cache">
+			<return type="void" />
+			<description>
+				Clears all data from the cache.
+			</description>
+		</method>
+		<method name="clear_cache">
+			<return type="void" />
+			<param index="0" name="node" type="Resource" />
+			<description>
+				Clears the cached data for the specified node.
+			</description>
+		</method>
+		<method name="create" qualifiers="static">
+			<return type="GaeaGenerationPouch" />
+			<param index="0" name="settings" type="GaeaGenerationSettings" />
+			<param index="1" name="area" type="AABB" />
+			<description>
+				Creates a new [GaeaGenerationPouch] from [param settings] and an [param area].
+			</description>
+		</method>
+		<method name="get_cache" qualifiers="const">
+			<return type="Variant" />
+			<param index="0" name="node" type="Resource" />
+			<param index="1" name="output_port" type="StringName" />
+			<description>
+				Returns the cached data for the specified node and output port. Returns [code]null[/code] if the data doesn't exist.
+			</description>
+		</method>
+		<method name="get_rng" qualifiers="const">
+			<return type="RandomNumberGenerator" />
+			<param index="0" name="node" type="Resource" />
+			<description>
+				Returns the [RandomNumberGenerator] for the specified node. Returns [code]null[/code] if the data doesn't exist.
+			</description>
+		</method>
+		<method name="has_cache" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="node" type="Resource" />
+			<param index="1" name="output_port" type="StringName" />
+			<description>
+				Returns [code]true[/code] if the data for the specified node and output port is cached.
+			</description>
+		</method>
+		<method name="set_cache">
+			<return type="void" />
+			<param index="0" name="node" type="Resource" />
+			<param index="1" name="output_port" type="StringName" />
+			<param index="2" name="data" type="Variant" />
+			<description>
+				Adds or sets data to the cache for the specified node and output port.
+			</description>
+		</method>
+		<method name="set_rng">
+			<return type="void" />
+			<param index="0" name="node" type="Resource" />
+			<param index="1" name="rng" type="RandomNumberGenerator" />
+			<description>
+				Sets the specified node's [RandomNumberGenerator].
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="area" type="AABB" setter="set_area" getter="get_area" default="AABB(0, 0, 0, 0, 0, 0)">
+			Area to be generated.
+		</member>
+		<member name="cancelled" type="bool" setter="" getter="is_cancelled" default="false">
+			Cancellation token used to notify [GaeaGraph] and any nodes within that their results are no longer needed and will be discarded by the [GaeaTaskPool].
+			[b]Note:[/b] Cancellation does nothing unless explicitly handled.
+			[b]Note:[/b] Cancellation is final.
+		</member>
+		<member name="priority" type="GaeaGenerationPriority" setter="set_priority" getter="get_priority">
+			Object for calculating priority.
+		</member>
+		<member name="settings" type="GaeaGenerationSettings" setter="set_settings" getter="get_settings">
+			Settings used for the generation.
+		</member>
+	</members>
+</class>

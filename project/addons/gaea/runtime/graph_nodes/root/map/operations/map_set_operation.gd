@@ -4,6 +4,10 @@ extends GaeaNodeSetOp
 ## Map version of [GaeaNodeSetOp]. Has no Complement node.
 
 
+func _get_category() -> String:
+	return "Map/Operations"
+
+
 func _get_title() -> String:
 	return "MapSetOp"
 

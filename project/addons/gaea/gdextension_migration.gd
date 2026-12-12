@@ -20,6 +20,7 @@ const UID_CLASS_NAME_EQUIVALENTS: Dictionary[String, String] = {
 	"cj08rybcfwlle": "GaeaMaterial",
 	"ct2w70ehn4avu": "GaeaGenerationSettings",
 	"3qsmwhn2sk47": "GaeaLayer",
+	"brb1clh2y2bv0": "GaeaNodeResource"
 }
 
 var external_resource_regex: RegEx = RegEx.create_from_string(
@@ -72,8 +73,8 @@ func _run() -> void:
 			_custom_rename(lines, r"GaeaValue\.ARG_TYPE_BOOL", "GaeaValue.ARG_TYPE_BOOLEAN")
 
 			_custom_rename(lines, r"GaeaValue\.CheckMode\.", "GaeaValue.CELL_CHECK_MODE_")
-			_custom_rename(lines, r"GaeaValue\.CheckMode", "GaeaValue.CellCheckMode")
 
+			_custom_rename(lines, r"GaeaValue\.CheckMode", "GaeaValue.CellCheckMode")
 			_custom_rename(lines, r"GaeaValue\.CoordinateFormat\.", "GaeaValue.COORDINATE_FORMAT_")
 			_custom_rename(
 				lines, r"GaeaValue\.COORDINATE_FORMAT_BOOL", "GaeaValue.COORDINATE_FORMAT_BOOLEAN"
@@ -83,6 +84,29 @@ func _run() -> void:
 			_custom_rename(lines, r"GaeaPriority\.new", "GaeaBasicPriority.create")
 			_custom_rename(lines, r"GaeaGenerationPriority\.new", "GaeaGenerationPriority.create")
 			_custom_rename(lines, r"GaeaGenerationPriority\.get_recommended_task_limit", "GaeaGenerationTask.get_recommended_task_limit")
+
+			_custom_rename(lines, r"_get_axis_range\(Vector3i\.AXIS_X, pouch\.area\)", "range(pouch.area.position.x, pouch.area.end.x)", false)
+			_custom_rename(lines, r"_get_axis_range\(Vector3i\.AXIS_Y, pouch\.area\)", "range(pouch.area.position.y, pouch.area.end.y)", false)
+			_custom_rename(lines, r"_get_axis_range\(Vector3i\.AXIS_Z, pouch\.area\)", "range(pouch.area.position.z, pouch.area.end.z)", false)
+
+			_custom_rename(lines, r"_get_arg", "get_arg")
+			_custom_rename(lines, r"_get_arg_safe", "get_arg_safe")
+			_custom_rename(lines, r"_get_default_tree_item", "get_default_tree_item")
+			_custom_rename(lines, r"GaeaGenerationPouch\.new", "GaeaGenerationPouch.create", false)
+
+			_custom_rename(lines, r"DocumentationSection\.", "SECTION_")
+			_custom_rename(lines, r"extends GaeaNodeResource", "extends GaeaNodeCustom")
+			_custom_rename(lines, r"func _load_save_data", "func _load_additional_save_data")
+			_custom_rename(lines, r"_get_rng\(pouch\)", "pouch.get_rng(self)", false)
+			_custom_rename(lines, r"notify_argument_list_changed", "notify_arguments_list_changed", false)
+			_custom_rename(lines, r"\.on_added_to_graph", "notify_added_to_graph", false)
+			_custom_rename(lines, r"\.on_removed_from_graph", "notify_removed_from_graph", false)
+			_custom_rename(lines, r"get_custom_saved_data", "get_custom_save_data", false)
+			_custom_rename(lines, r"argument_list_changed", "arguments_list_changed", false)
+			_custom_rename(lines, r"display_documentation_button", "has_documentation_button", false)
+			_custom_rename(lines, r"connection_idx_to_output", "connection_idx_to_output_name")
+			_custom_rename(lines, r"connection_idx_to_argument", "connection_idx_to_arg_name")
+
 		_custom_rename(lines, "randomize_seed_on_generate", "randomize_seed_on_generate")
 
 		var file_content_after: String = string_from_lines(lines)
@@ -93,7 +117,7 @@ func _run() -> void:
 				push_error('Unable to apply changes to "%s", no writing access.' % file_path)
 				continue
 			write_file.store_string(file_content_after)
-			print('File "%s" converted by GaeaGDExtensionMigration' % file_path)
+			print_rich('[color=yellow]File "%s" converted by GaeaGDExtensionMigration![/color]' % file_path)
 
 
 func _create_regexes() -> void:
@@ -239,8 +263,13 @@ func _rename_classes(lines: Array[SourceLine]) -> void:
 			)
 
 
-func _custom_rename(lines: Array[SourceLine], from: String, to: String) -> void:
-	var regex: RegEx = RegEx.create_from_string(r"\b" + from + r"\b")
+func _custom_rename(lines: Array[SourceLine], from: String, to: String, word_boundary: bool = true) -> void:
+	var regex: RegEx
+	if word_boundary:
+		regex = RegEx.create_from_string(r"\b" + from + r"\b")
+	else:
+		regex = RegEx.create_from_string(from)
+
 	if not is_instance_valid(regex):
 		push_error('Couldn\'t rename "%s" to "%s", invalid RegEx.' % [from, to])
 		return
@@ -268,8 +297,7 @@ func _get_files() -> PackedStringArray:
 
 		while not file_name.is_empty():
 			if dir.current_is_dir():
-				if current_dir != "addons" or file_name == "gaea":
-					dirs_to_check.append(current_dir.path_join(file_name) + "/")
+				dirs_to_check.append(current_dir.path_join(file_name) + "/")
 			else:
 				if file_name.get_extension() in MIGRATION_EXTENSIONS:
 					if file_name != "gdextension_migration.gd":
@@ -301,7 +329,7 @@ class SourceLine:
 	func set_text(value: String) -> void:
 		if text.hash() != value.hash():
 			if not text.is_empty():
-				prints("Line Changed:\n%s -> %s" % [text, value])
+				print_rich("\t[color=red]%s[/color] -> [color=green]%s[/color]" % [text, value])
 			text = value
 
 	func _init(from_line: String) -> void:
