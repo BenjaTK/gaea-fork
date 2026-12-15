@@ -44,7 +44,7 @@ func _ready() -> void:
 		set_tooltip_text("tooltip")
 		if Engine.get_version_info().hex >= 0x040500 and resource.has_documentation_button():
 			var script = resource.get_script()
-			if is_instance_valid(script):
+			if resource.get_class() != &"GaeaNodeCustom" or is_instance_valid(script):
 				var documentation_button := Button.new()
 				var editor_interface = Engine.get_singleton("EditorInterface")
 				documentation_button.icon = editor_interface.get_editor_theme().get_icon(
@@ -368,14 +368,18 @@ func _make_custom_tooltip(for_text: String) -> Object:
 
 
 func _open_node_documentation():
-	var script = resource.get_script()
-	if not is_instance_valid(script):
-		return
-
-	var resource_class_name = (script as GDScript).get_global_name()
 	var editor_interface = Engine.get_singleton("EditorInterface")
 	var script_editor = editor_interface.get_script_editor()
-	script_editor.goto_help("class_name:%s" % resource_class_name)
+
+	if resource.get_class() != &"GaeaNodeCustom":
+		script_editor.goto_help("class_name:%s" % resource.get_class())
+	else:
+		var script = resource.get_script()
+		if not is_instance_valid(script):
+			return
+
+		var resource_class_name = (script as GDScript).get_global_name()
+		script_editor.goto_help("class_name:%s" % resource_class_name)
 
 
 func start_salt_change() -> void:

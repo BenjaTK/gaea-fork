@@ -98,6 +98,8 @@ func _populate_with_nodes(dict: Dictionary) -> void:
 		if class_or_uid.begins_with("uid://"):
 			resource = load(class_or_uid).new()
 		else:
+			if !ClassDB.can_instantiate(class_or_uid):
+				continue
 			resource = ClassDB.instantiate(class_or_uid)
 
 		if resource.is_available():
@@ -117,7 +119,14 @@ func _on_item_activated() -> void:
 	main_view.create_node_popup.hide()
 	if item.get_metadata(0) is GaeaNodeTreeItem:
 		var tree_item: GaeaNodeTreeItem = item.get_metadata(0)
-		var resource: GaeaNodeResource = load(tree_item.class_name).new()
+		var resource: GaeaNodeResource
+		if tree_item.class_name.begins_with("uid://"):
+			resource = load(tree_item.class_name).new()
+		else:
+			resource = ClassDB.instantiate(tree_item.class_name)
+		if not is_instance_valid(resource):
+			return
+
 		for arg_name in tree_item.default_value_overrides:
 			resource.add_default_value_override(arg_name, tree_item.default_value_overrides[arg_name])
 		main_view.node_selected_for_creation.emit(resource)
