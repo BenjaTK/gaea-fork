@@ -58,6 +58,10 @@ namespace godot {
 
     public:
         static real_t get_default_value() { return NAN; }
+
+        AHashMap<Vector3i, real_t>::ConstIterator ibegin() const { return grid.begin(); }
+
+        AHashMap<Vector3i, real_t>::ConstIterator iend() const { return grid.end(); }
     };
 
     class GaeaMap : public GaeaGridTemplate<GaeaMap, Ref<GaeaMaterial>> {
@@ -68,6 +72,10 @@ namespace godot {
 
     public:
         static Ref<GaeaMaterial> get_default_value() { return Variant(); }
+
+        AHashMap<Vector3i, Ref<GaeaMaterial>>::ConstIterator ibegin() const { return grid.begin(); }
+
+        AHashMap<Vector3i, Ref<GaeaMaterial>>::ConstIterator iend() const { return grid.end(); }
     };
 
     template<class Derived, typename V>
@@ -110,7 +118,7 @@ namespace godot {
     void GaeaGridTemplate<Derived, V>::set_cell(const Vector3i cell, const V p_variant) {
         grid[cell] = p_variant;
         position = position.min(cell);
-        end = end.max(cell);
+        end = get_end().max(cell);
         size = end - position + Vector3i(1, 1, 1);
     }
 
