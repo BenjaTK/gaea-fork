@@ -23,7 +23,7 @@ All code changes should be made in a personal fork and requested through pull re
 
 1. Clone the repository and `cd` into the root folder.
 2. Run `git submodule update --init --recursive`
-3. Run `scons custom_api_file=extension_api.json` to build the GDExtension (I recommend doing `scons compiledb=yes custom_api_file=extension_api.json` for use with code editors).
+3. Run `scons` to build the GDExtension (I recommend doing `scons compiledb=yes` for use with code editors).
     - The first time you run this, it will take a few minutes.
     - Every time you want to compile your changes to the GDExtension side of the code, re-run this command.
 4. For more information on GDExtension, see [The GDExtension System](https://docs.godotengine.org/en/stable/engine_details/engine_api/gdextension/index.html).

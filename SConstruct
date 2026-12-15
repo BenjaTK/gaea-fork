@@ -26,7 +26,7 @@ Help(opts.GenerateHelpText(localEnv))
 
 env = localEnv.Clone()
 
-env = SConscript("godot-cpp/SConstruct", {"api_version": 4.3, "env": env, "customs": customs})
+env = SConscript("godot-cpp/SConstruct", {"api_version": 4.7, "env": env, "customs": customs})
 
 env.Append(CPPPATH=["src/"])
 sources = [
